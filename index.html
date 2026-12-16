@@ -1,0 +1,2013 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ADV. RAVINDER KUMAR SWAMI – Billing & Ledger</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ADV. RAVINDER KUMAR SWAMI">
+<meta name="theme-color" content="#0f766e">
+<link id="app-icon" rel="apple-touch-icon" href="">
+<link id="app-manifest" rel="manifest" href="">
+<style>
+:root{
+  --bg:#f1f5f9;--c:#ffffff;--t:#0f172a;--m:#64748b;--b:#e2e8f0;
+  --p:#0f766e;--p-hover:#0d9488;--p-soft:#ccfbf1;--p-text:#115e59;
+  --r:#dc2626;--r-soft:#fee2e2;--w:#d97706;--w-soft:#fef3c7;
+  --ok:#059669;--ok-soft:#d1fae5;--shadow:0 1px 3px rgba(0,0,0,.07);
+}
+[data-theme=dark]{
+  --bg:#090d16;--c:#131b2e;--t:#f1f5f9;--m:#94a3b8;--b:#263248;
+  --p:#14b8a6;--p-hover:#2dd4bf;--p-soft:#113d3a;--p-text:#5eead4;
+  --r:#f87171;--r-soft:#450a0a;--w:#fbbf24;--w-soft:#451a03;
+  --ok:#34d399;--ok-soft:#064e3b;--shadow:0 2px 6px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{
+  margin:0;background:var(--bg);color:var(--t);
+  font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:calc(24px + env(safe-area-inset-bottom,0px));
+  transition:background .2s,color .2s;
+}
+header{
+  background:var(--c);border-bottom:1px solid var(--b);
+  position:sticky;top:env(safe-area-inset-top,0px);z-index:20;
+  padding:10px 16px;box-shadow:var(--shadow);
+}
+.topbar{max-width:1120px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;color:var(--p);letter-spacing:-.2px}
+.brand svg{width:26px;height:26px;flex-shrink:0}
+.status-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pill{
+  display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;
+  font-size:12px;font-weight:600;border:1px solid var(--b);background:var(--bg);color:var(--m);cursor:pointer;
+}
+.pill.ok{background:var(--ok-soft);color:var(--ok);border-color:transparent}
+.pill.warn{background:var(--w-soft);color:var(--w);border-color:transparent}
+.pill.err{background:var(--r-soft);color:var(--r);border-color:transparent}
+
+nav.desktop-nav{max-width:1120px;margin:10px auto 0;display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+nav.desktop-nav button{
+  white-space:nowrap;border:none;background:transparent;color:var(--m);
+  font-weight:600;padding:7px 12px;border-radius:8px;cursor:pointer;
+}
+nav.desktop-nav button:hover{background:var(--bg);color:var(--t)}
+nav.desktop-nav button.on{background:var(--p);color:#fff}
+
+.mobile-nav{
+  display:none;position:fixed;bottom:0;left:0;right:0;z-index:30;
+  background:var(--c);border-top:1px solid var(--b);
+  padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));
+  justify-content:space-around;box-shadow:0 -2px 10px rgba(0,0,0,.07);
+}
+.mobile-nav button{
+  border:none;background:transparent;color:var(--m);font-size:10px;font-weight:600;
+  display:flex;flex-direction:column;align-items:center;gap:3px;flex:1;min-width:0;padding:4px 2px;border-radius:8px;cursor:pointer;
+}
+.mobile-nav button.on{color:var(--p)}
+.mobile-nav svg{width:20px;height:20px}
+nav.desktop-nav,.mobile-nav{display:none!important}
+.brand span{font-size:15px;line-height:1.2}
+.menu-btn{border:1px solid var(--b);background:var(--c);color:var(--t);font-size:22px;line-height:1;padding:6px 11px;border-radius:8px;cursor:pointer}
+#drawer-ov{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:40;display:none}
+#drawer{position:fixed;top:0;bottom:0;left:0;width:270px;max-width:82vw;background:var(--c);z-index:41;transform:translateX(-105%);transition:transform .22s;padding:calc(14px + env(safe-area-inset-top,0px)) 10px 14px;overflow-y:auto;box-shadow:2px 0 14px rgba(0,0,0,.25)}
+body.menu-open #drawer{transform:none}
+body.menu-open #drawer-ov{display:block}
+#drawer .dh{font-weight:800;color:var(--p);padding:6px 10px 12px;font-size:15px;line-height:1.25}
+#drawer button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:none;background:transparent;color:var(--t);font-size:15px;font-weight:600;padding:12px;border-radius:10px;cursor:pointer}
+#drawer button.on{background:var(--p);color:#fff}
+#drawer svg{width:20px;height:20px;flex:none}
+@media(max-width:768px){
+  nav.desktop-nav{display:none}
+  .mobile-nav{display:flex}
+}
+
+main{max-width:1120px;margin:14px auto;padding:0 14px}
+.card{background:var(--c);border:1px solid var(--b);border-radius:12px;padding:15px;margin-bottom:14px;box-shadow:var(--shadow)}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+h2{margin:0;font-size:18px}
+h3{margin:0 0 10px;font-size:15px;color:var(--t)}
+.m{color:var(--m);font-size:12.5px}
+.r{color:var(--r)}.ok{color:var(--ok)}.w{color:var(--w)}
+
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:14px}
+.kpi{background:var(--c);border:1px solid var(--b);border-radius:12px;padding:14px;box-shadow:var(--shadow)}
+.kpi .lbl{font-size:11.5px;font-weight:700;color:var(--m);text-transform:uppercase;letter-spacing:.4px}
+.kpi .val{font-size:22px;font-weight:800;margin-top:4px}
+
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:10px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:720px){.g2{grid-template-columns:1fr}}
+
+label.fld{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--m)}
+input,select,textarea{
+  width:100%;padding:9px 11px;border:1px solid var(--b);border-radius:8px;
+  background:var(--bg);color:var(--t);font:16px/1.35 inherit;outline:none;
+}
+input:focus,select:focus,textarea:focus{border-color:var(--p)}
+button{
+  padding:8px 13px;border:1px solid var(--b);border-radius:8px;
+  background:var(--c);color:var(--t);font:600 13.5px/1.3 inherit;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+}
+button:hover{border-color:var(--m)}
+button.p{background:var(--p);color:#fff;border-color:var(--p)}
+button.p:hover{background:var(--p-hover)}
+button.sm{padding:5px 9px;font-size:12px}
+button.dng{color:var(--r);border-color:var(--r-soft);background:var(--r-soft)}
+button:disabled{opacity:.45;cursor:not-allowed}
+
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--b);font-size:13.5px;vertical-align:middle}
+th{font-size:11.5px;text-transform:uppercase;letter-spacing:.3px;color:var(--m);font-weight:700}
+td.n,th.n{text-align:right;white-space:nowrap}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:700}
+.b-ok{background:var(--ok-soft);color:var(--ok)}
+.b-w{background:var(--w-soft);color:var(--w)}
+.b-r{background:var(--r-soft);color:var(--r)}
+.b-p{background:var(--p-soft);color:var(--p-text)}
+.b-m{background:var(--bg);color:var(--m);border:1px solid var(--b)}
+
+.overlay{display:none;position:fixed;inset:0;background:rgba(15,23,42,.75);z-index:50;overflow:auto;padding:14px}
+.modal-box{background:var(--c);color:var(--t);max-width:560px;margin:20px auto;padding:20px;border-radius:14px;box-shadow:0 20px 40px rgba(0,0,0,.3)}
+.print-toolbar{max-width:210mm;margin:0 auto 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;background:var(--c);padding:10px 14px;border-radius:10px}
+.a4-sheet{
+  width:210mm;min-height:297mm;margin:0 auto 24px;background:#ffffff;color:#111827;
+  padding:16mm 16mm 14mm;box-shadow:0 12px 32px rgba(0,0,0,.35);
+  display:flex;flex-direction:column;justify-content:space-between;
+  font-family:"Segoe UI",Roboto,Arial,sans-serif;
+}
+.a4-sheet table{width:100%;border-collapse:collapse;margin-top:12px}
+.a4-sheet th{background:#f1f5f9;color:#0f172a;border:1px solid #cbd5e1;padding:8px 10px;font-size:12px}
+.a4-sheet td{border:1px solid #cbd5e1;padding:8px 10px;font-size:13px;color:#1e293b}
+.a4-totals{width:280px;margin-left:auto;margin-top:14px;border:1px solid #cbd5e1;border-radius:6px;overflow:hidden}
+.a4-totals div{display:flex;justify-content:space-between;padding:7px 12px;border-bottom:1px solid #e2e8f0;font-size:13px}
+.a4-totals div:last-child{border-bottom:none;background:#f8fafc;font-weight:700;font-size:14.5px}
+@media(max-width:820px){
+  .a4-sheet{width:100%;min-height:auto;padding:18px}
+}
+@page{size:A4 portrait;margin:0}
+@media print{
+  body *{visibility:hidden}
+  #print-modal,#print-modal *{visibility:visible}
+  #print-modal{position:absolute;inset:0;padding:0;background:#fff;overflow:visible}
+  .noprint{display:none!important}
+  .a4-sheet{width:210mm;min-height:297mm;margin:0;box-shadow:none;padding:15mm}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="topbar">
+    <div class="brand">
+      <button class="menu-btn" onclick="toggleMenu()" aria-label="Open menu">&#9776;</button>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <rect x="3" y="3" width="18" height="18" rx="4"/>
+        <path d="M8 8h8M8 12h8M8 16h5"/>
+      </svg>
+      <span>ADV. RAVINDER KUMAR SWAMI</span>
+    </div>
+    <div class="status-row">
+      <span id="cloud-pill" class="pill" onclick="go('set')">☁️ Cloud: Local Only</span>
+      <span id="drive-pill" class="pill" onclick="linkDriveFile()">💾 Link PC Drive</span>
+      <button class="sm" onclick="openInstallHelp()">📱 iPhone App</button>
+      <button id="theme-btn" class="sm" onclick="toggleTheme()">🌙 Night Mode</button>
+    </div>
+  </div>
+  <nav class="desktop-nav" id="dnav"></nav>
+</header>
+
+<main id="app">
+  <div class="card" style="border-left:4px solid #d97706">
+    <h3 style="color:#d97706;margin-bottom:6px">⚠️ JavaScript Preview Blocked by Viewer</h3>
+    <p style="margin:0 0 8px">If you see this message on iPhone, you opened the file inside the <b>Apple Files</b> or <b>WhatsApp</b> previewer, which disables interactive apps.</p>
+    <p style="margin:0"><b>How to open properly:</b> Host <code>index.html</code> on a free link (like <b>Netlify Drop</b> or <b>GitHub Pages</b>) and open that <code>https://</code> link directly in <b>Safari</b>.</p>
+  </div>
+</main>
+
+<nav class="mobile-nav" id="mnav"></nav>
+<div id="drawer-ov" onclick="toggleMenu(false)"></div>
+<aside id="drawer"></aside>
+
+<!-- A4 Print / PDF Preview Modal -->
+<div id="print-modal" class="overlay"></div>
+
+<!-- iPhone Home Screen App & Offline-First Sync Guide -->
+<div id="help-modal" class="overlay" onclick="if(event.target===this)this.style.display='none'">
+  <div class="modal-box">
+    <div class="card-head">
+      <h2>📱 iPhone App + Offline-First Sync</h2>
+      <button class="sm" onclick="$('help-modal').style.display='none'">✕</button>
+    </div>
+    <ol style="padding-left:18px;line-height:1.65;margin:0 0 14px">
+      <li><b>Works Offline Automatically:</b> Once opened from your iPhone Home Screen icon, the entire app and your last saved database are cached offline on your iPhone—even if your PC is off or has no internet.</li>
+      <li><b>Connect Cloud Sync (once on PC):</b> Open <b>Cloud &amp; Settings</b>, enter a free Firebase Realtime Database URL and a private Workspace ID, then click <b>Connect &amp; Sync</b>.</li>
+      <li><b>Link PC Hard Drive:</b> Click <b>Link PC Drive</b> in the top bar on your PC. When your PC reconnects to the internet, all iPhone edits automatically sync and save onto your PC local <code>.json</code> file.</li>
+      <li><b>Add to Home Screen:</b> Open your <b>Magic Sync Link</b> in iPhone <b>Safari</b>, tap the <b>Share</b> icon (square with upward arrow) → <b>Add to Home Screen</b> → <b>Add</b>.</li>
+    </ol>
+    <button class="p" style="width:100%" onclick="$('help-modal').style.display='none'">Close Guide</button>
+  </div>
+</div>
+
+<script>
+window.onerror=function(msg,src,line){
+  var el=document.getElementById('app');
+  if(el)el.innerHTML='<div class="card" style="border-left:4px solid #dc2626"><h3>App Startup Notice</h3><p>'+String(msg)+' (Line '+line+')</p><button class="p" onclick="localStorage.clear();location.reload()">Reset Local Cache & Reload</button></div>';
+};
+
+/* ==========================================================================
+   1. PERSISTENT NIGHT MODE (DARK / LIGHT THEME)
+   ========================================================================== */
+const THEME_KEY='invoiceflow_theme_v1';
+function applyTheme(t){
+  document.documentElement.setAttribute('data-theme',t);
+  const btn=document.getElementById('theme-btn');
+  if(btn)btn.innerHTML=t==='dark'?'☀️ Day Mode':'🌙 Night Mode';
+}
+(function initTheme(){
+  let saved='light';
+  try{
+    saved=localStorage.getItem(THEME_KEY)||(window.matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
+  }catch(e){}
+  applyTheme(saved);
+})();
+function toggleTheme(){
+  const next=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';
+  try{localStorage.setItem(THEME_KEY,next);}catch(e){}
+  applyTheme(next);
+}
+
+/* ==========================================================================
+   2. OFFLINE SERVICE WORKER (SO IPHONE APP OPENS EVEN WITH ZERO INTERNET)
+   ========================================================================== */
+(function registerOfflineSW(){
+  try{
+    if('serviceWorker' in navigator && location.protocol==='https:'){
+      navigator.serviceWorker.register('./sw.js').catch(()=>{});
+    }
+  }catch(e){}
+})();
+
+/* ==========================================================================
+   3. SELF-CONTAINED OFFLINE QR CODE GENERATOR (SVG)
+   ========================================================================== */
+const MiniQR=(function(){
+  const EXP=new Array(256),LOG=new Array(256);
+  for(let i=0,x=1;i<256;i++){EXP[i]=x;LOG[x]=i;x<<=1;if(x&256)x^=285;}
+  const mul=(a,b)=>(a&&b)?EXP[(LOG[a]+LOG[b])%255]:0;
+  function rsGen(deg){
+    let p=[1];
+    for(let i=0;i<deg;i++){
+      const np=new Array(p.length+1).fill(0);
+      for(let j=0;j<p.length;j++){np[j]^=p[j];np[j+1]^=mul(p[j],EXP[i]);}
+      p=np;
+    }
+    return p;
+  }
+  function rsRem(data,gen){
+    const res=data.concat(new Array(gen.length-1).fill(0));
+    for(let i=0;i<data.length;i++){
+      const c=res[i];
+      if(c)for(let j=1;j<gen.length;j++)res[i+j]^=mul(gen[j],c);
+    }
+    return res.slice(data.length);
+  }
+  const VERS=[
+    null,
+    {sz:21,dc:19,ec:7,al:[]},
+    {sz:25,dc:34,ec:10,al:[6,18]},
+    {sz:29,dc:55,ec:15,al:[6,22]},
+    {sz:33,dc:80,ec:20,al:[6,26]},
+    {sz:37,dc:108,ec:26,al:[6,30]},
+    {sz:41,dc:136,ec:18,al:[6,34],bl:2}
+  ];
+  function makeSVG(text,size=114){
+    try{
+      const bytes=Array.from(new TextEncoder().encode(text));
+      let v=1;
+      while(v<=6 && bytes.length+2>VERS[v].dc)v++;
+      if(v>6)return '';
+      const cfg=VERS[v],sz=cfg.sz;
+      const bits=[];
+      const push=(val,len)=>{for(let i=len-1;i>=0;i--)bits.push((val>>i)&1);};
+      push(4,4);push(bytes.length,8);
+      bytes.forEach(b=>push(b,8));
+      push(0,4);
+      while(bits.length%8)bits.push(0);
+      const cw=[];
+      for(let i=0;i<bits.length;i+=8){
+        let b=0;for(let j=0;j<8;j++)b=(b<<1)|bits[i+j];cw.push(b);
+      }
+      let pad=0;
+      while(cw.length<cfg.dc)cw.push((pad++%2)?17:236);
+      let finalCw=[];
+      if(cfg.bl===2){
+        const half=cfg.dc/2,b1=cw.slice(0,half),b2=cw.slice(half);
+        const g=rsGen(cfg.ec),e1=rsRem(b1,g),e2=rsRem(b2,g);
+        for(let i=0;i<half;i++)finalCw.push(b1[i],b2[i]);
+        for(let i=0;i<cfg.ec;i++)finalCw.push(e1[i],e2[i]);
+      }else{
+        finalCw=cw.concat(rsRem(cw,rsGen(cfg.ec)));
+      }
+      const grid=Array.from({length:sz},()=>new Array(sz).fill(null));
+      const fixed=Array.from({length:sz},()=>new Array(sz).fill(false));
+      function finder(r,c){
+        for(let dr=-1;dr<=7;dr++)for(let dc=-1;dc<=7;dc++){
+          const rr=r+dr,cc=c+dc;
+          if(rr<0||rr>=sz||cc<0||cc>=sz)continue;
+          const on=(dr>=0&&dr<=6&&dc>=0&&dc<=6)&&(dr===0||dr===6||dc===0||dc===6||(dr>=2&&dr<=4&&dc>=2&&dc<=4));
+          grid[rr][cc]=on?1:0;fixed[rr][cc]=true;
+        }
+      }
+      finder(0,0);finder(0,sz-7);finder(sz-7,0);
+      if(cfg.al.length){
+        const a=cfg.al[1];
+        for(let dr=-2;dr<=2;dr++)for(let dc=-2;dc<=2;dc++){
+          const on=Math.abs(dr)===2||Math.abs(dc)===2||(dr===0&&dc===0);
+          grid[a+dr][a+dc]=on?1:0;fixed[a+dr][a+dc]=true;
+        }
+      }
+      for(let i=8;i<sz-8;i++){
+        if(!fixed[6][i]){grid[6][i]=(i%2===0)?1:0;fixed[6][i]=true;}
+        if(!fixed[i][6]){grid[i][6]=(i%2===0)?1:0;fixed[i][6]=true;}
+      }
+      grid[sz-8][8]=1;fixed[sz-8][8]=true;
+      for(let i=0;i<9;i++){
+        if(!fixed[8][i])fixed[8][i]=true;
+        if(!fixed[i][8])fixed[i][8]=true;
+      }
+      for(let i=0;i<8;i++){fixed[8][sz-1-i]=true;fixed[sz-1-i][8]=true;}
+      const allBits=[];
+      finalCw.forEach(b=>{for(let i=7;i>=0;i--)allBits.push((b>>i)&1);});
+      let bi=0,up=-1;
+      for(let col=sz-1;col>0;col-=2){
+        if(col===6)col--;
+        for(let r=0;r<sz;r++){
+          const row=up===-1?(sz-1-r):r;
+          for(let dx=0;dx<2;dx++){
+            const c=col-dx;
+            if(!fixed[row][c]){
+              const bit=bi<allBits.length?allBits[bi++]:0;
+              grid[row][c]=bit^(((row+c)%2===0)?1:0);
+            }
+          }
+        }
+        up=-up;
+      }
+      const fmt=0x77c4;
+      for(let i=0;i<6;i++)grid[8][i]=(fmt>>(14-i))&1;
+      grid[8][7]=(fmt>>8)&1;grid[8][8]=(fmt>>7)&1;grid[7][8]=(fmt>>6)&1;
+      for(let i=0;i<6;i++)grid[5-i][8]=(fmt>>(5-i))&1;
+      for(let i=0;i<8;i++)grid[8][sz-1-i]=(fmt>>i)&1;
+      for(let i=0;i<7;i++)grid[sz-7+i][8]=(fmt>>(14-i))&1;
+      let rects='';
+      for(let r=0;r<sz;r++)for(let c=0;c<sz;c++){
+        if(grid[r][c])rects+=`<rect x="${c+2}" y="${r+2}" width="1" height="1"/>`;
+      }
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${sz+4} ${sz+4}" width="${size}" height="${size}" style="display:block;background:#fff;border:1px solid #e2e8f0;border-radius:6px"><g fill="#0f172a">${rects}</g></svg>`;
+    }catch(e){return '';}
+  }
+  return {makeSVG};
+})();
+
+/* ==========================================================================
+   4. IPHONE PWA APP ICON & MANIFEST SETUP
+   ========================================================================== */
+(function initPWA(){
+  try{
+    const iconSvg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180"><rect width="180" height="180" rx="40" fill="#0f766e"/><rect x="42" y="34" width="96" height="112" rx="14" fill="#ffffff"/><path d="M62 66h56M62 90h56M62 114h34" stroke="#0f766e" stroke-width="10" stroke-linecap="round"/></svg>`;
+    const iconUrl='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(iconSvg);
+    const iconEl=document.getElementById('app-icon');
+    if(iconEl)iconEl.href=iconUrl;
+    const manifest={
+      name:'ADV. RAVINDER KUMAR SWAMI',
+      short_name:'ADV. R.K. SWAMI',
+      start_url:location.href.split('#')[0],
+      display:'standalone',
+      background_color:'#090d16',
+      theme_color:'#0f766e',
+      icons:[{src:iconUrl,sizes:'180x180',type:'image/svg+xml'}]
+    };
+    const manEl=document.getElementById('app-manifest');
+    if(manEl)manEl.href='data:application/manifest+json;charset=utf-8,'+encodeURIComponent(JSON.stringify(manifest));
+  }catch(e){}
+})();
+
+/* ==========================================================================
+   5. HELPERS & OFFLINE-FIRST APPLICATION STATE (ZERO TAX / ZERO QTY-RATE)
+   ========================================================================== */
+const LOCAL_KEY='invoiceflow_pro_v3';
+const DIRTY_KEY='invoiceflow_dirty_flag_v3';
+const CLOUD_CFG_KEY='invoiceflow_cloud_cfg_v3';
+const $=id=>document.getElementById(id);
+const uid=()=>Math.random().toString(36).slice(2,10);
+const td=()=>new Date().toISOString().slice(0,10);
+const num=v=>parseFloat(v)||0;
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=n=>'₹'+(+n||0).toLocaleString('en-IN',{minimumFractionDigits:0,maximumFractionDigits:2});
+const fdate=d=>d?d.split('-').reverse().join('-'):'';
+
+function fmtMonthShort(ym){
+  if(!ym || ym.length<7)return ym||'';
+  const [y,m]=ym.split('-').map(Number);
+  return new Date(y,m-1,1).toLocaleString('en-IN',{month:'short',year:'numeric'});
+}
+
+let S={
+  set:{
+    bizName:'Apex Advisory & Services',
+    tagline:'Professional Business & Consulting Solutions',
+    phone:'+91 98765 43210',
+    email:'billing@apexservices.in',
+    upi:'',
+    addr:'Sector 6, Panipat, Haryana',
+    prefix:'INV-',
+    dueDays:7,
+    notes:'Thank you for your business. Please settle payment by the due date.'
+  },
+  cl:[],
+  cat:[],
+  sv:[],
+  wk:[],   // {id, cid, sid, svcName, m, date, desc, fee, due, done, inv}
+  pay:[],
+  inv:[],
+  n:1,
+  updatedAt:0
+};
+
+let tab='dash', cur='', ed='', arm='', ledF='', ledT='', toast='', invDraftItems=[], groupRecurringOnInvoice=true;
+
+function normalizeState(raw){
+  if(!raw||typeof raw!=='object')return;
+  S.set=Object.assign({},S.set,raw.set||{});
+  S.cl=Array.isArray(raw.cl)?raw.cl:[];
+  S.cat=Array.isArray(raw.cat)?raw.cat:[];
+  S.sv=Array.isArray(raw.sv)?raw.sv.map(s=>({
+    id:s.id||uid(),
+    cid:s.cid||'',
+    name:s.name||'',
+    fee:num(s.fee),
+    trigDay:Math.min(28,Math.max(1,parseInt(s.trigDay||1,10))),
+    dueDay:s.dueDay?Math.min(28,Math.max(1,parseInt(s.dueDay,10))):0,
+    dueNextMonth:s.dueNextMonth!==undefined?!!s.dueNextMonth:true,
+    active:s.active!==undefined?!!s.active:true
+  })):[];
+  S.wk=Array.isArray(raw.wk)?raw.wk.map(w=>({
+    ...w,
+    svcName:w.svcName||(w.sid?(S.sv.find(r=>r.id===w.sid)||{}).name||w.desc.split(' – ')[0]:'')
+  })):[];
+  S.pay=Array.isArray(raw.pay)?raw.pay:[];
+  S.inv=Array.isArray(raw.inv)?raw.inv:[];
+  S.n=Math.max(1,parseInt(raw.n||1,10));
+  S.updatedAt=num(raw.updatedAt);
+}
+
+(function bootLoad(){
+  let loaded=false;
+  try{
+    const saved=localStorage.getItem(LOCAL_KEY);
+    if(saved){
+      normalizeState(JSON.parse(saved));
+      loaded=true;
+    }
+  }catch(e){}
+  if(!loaded){
+    const c1=uid(),c2=uid(),s1=uid(),s2=uid(),r1=uid();
+    S.cl=[
+      {id:c1,name:'Sharma Logistics & Co.',phone:'9812011223',email:'accounts@sharmalogistics.in',addr:'GT Road, Panipat',open:0},
+      {id:c2,name:'Verma Builders Pvt Ltd',phone:'9812044556',email:'info@vermabuilders.in',addr:'Model Town, Panipat',open:2500}
+    ];
+    S.cat=[
+      {id:s1,name:'Monthly Retainer & Advisory',fee:3000,desc:'Monthly consultation and account records management'},
+      {id:s2,name:'Annual Documentation & Review',fee:12000,desc:'Annual statement compilation and verification'},
+      {id:uid(),name:'Project Feasibility & Valuation Report',fee:8500,desc:'Detailed financial projection and feasibility report'}
+    ];
+    S.sv=[
+      {id:r1,cid:c1,name:'Monthly Retainer & Advisory',fee:3000,trigDay:1,dueDay:10,dueNextMonth:false,active:true}
+    ];
+    S.wk=[
+      {id:uid(),cid:c1,sid:r1,svcName:'Monthly Retainer & Advisory',m:'2026-10',date:'2026-10-01',desc:'Monthly Retainer & Advisory – Oct 2026',fee:3000,due:'',done:true,inv:null},
+      {id:uid(),cid:c1,sid:r1,svcName:'Monthly Retainer & Advisory',m:'2026-11',date:'2026-11-01',desc:'Monthly Retainer & Advisory – Nov 2026',fee:3000,due:'',done:true,inv:null},
+      {id:uid(),cid:c2,sid:null,svcName:'',m:'',date:td(),desc:'Project Feasibility & Valuation Report',fee:8500,due:'',done:true,inv:null}
+    ];
+    S.updatedAt=Date.now();
+  }
+})();
+
+/* ==========================================================================
+   6. AUTOMATIC MONTHLY RECURRING WORK SCHEDULER (NO AUTO-INVOICE)
+   ========================================================================== */
+function runAutoRecurring(silent=false){
+  const now=new Date();
+  const y=now.getFullYear();
+  const mIdx=now.getMonth();
+  const todayDay=now.getDate();
+  const ym=`${y}-${String(mIdx+1).padStart(2,'0')}`;
+  const monthLabel=now.toLocaleString('en-IN',{month:'short',year:'numeric'});
+  let created=0;
+
+  S.sv.forEach(rule=>{
+    if(!rule.active)return;
+    const trig=Math.min(28,Math.max(1,parseInt(rule.trigDay||1,10)));
+    if(todayDay<trig)return;
+
+    const detWkId=`auto_wk_${rule.id}_${ym}`;
+    if(S.wk.some(w=>w.id===detWkId || (w.sid===rule.id && w.m===ym)))return;
+
+    const trigDateStr=`${ym}-${String(trig).padStart(2,'0')}`;
+    let dueStr='';
+    if(rule.dueDay){
+      const dDay=Math.min(28,Math.max(1,parseInt(rule.dueDay,10)));
+      const offset=rule.dueNextMonth?1:0;
+      dueStr=new Date(Date.UTC(y,mIdx+offset,dDay)).toISOString().slice(0,10);
+    }
+
+    S.wk.push({
+      id:detWkId,
+      cid:rule.cid,
+      sid:rule.id,
+      svcName:rule.name,
+      m:ym,
+      date:trigDateStr,
+      desc:`${rule.name} – ${monthLabel}`,
+      fee:num(rule.fee),
+      due:dueStr,
+      done:false,
+      inv:null
+    });
+    created++;
+  });
+
+  if(created>0){
+    if(!silent)toast=`⚡ Auto-created ${created} recurring work entr${created>1?'ies':'y'} for ${monthLabel}.`;
+    persistAll();
+  }
+}
+
+/* ==========================================================================
+   7. SMART INVOICE CONSOLIDATION ENGINE (COMBINES MULTIPLE MONTHS INTO ONE LINE)
+   ========================================================================== */
+function buildConsolidatedInvoiceItems(selectedWork, extraDraftItems, consolidateRecurring=true){
+  if(!consolidateRecurring){
+    return [
+      ...selectedWork.map(w=>({d:w.desc,f:num(w.fee)})),
+      ...extraDraftItems
+    ];
+  }
+
+  const groups=new Map();
+  const standalone=[];
+
+  selectedWork.forEach(w=>{
+    if(w.sid){
+      const baseName=w.svcName || (S.sv.find(r=>r.id===w.sid)||{}).name || w.desc.split(' – ')[0];
+      const key=`${w.sid}::${baseName}`;
+      if(!groups.has(key))groups.set(key,{name:baseName,entries:[]});
+      groups.get(key).entries.push(w);
+    }else{
+      standalone.push({d:w.desc,f:num(w.fee)});
+    }
+  });
+
+  const groupedLines=[];
+  groups.forEach(g=>{
+    const totalFee=g.entries.reduce((a,x)=>a+num(x.fee),0);
+    const months=g.entries
+      .map(x=>x.m || (x.date?x.date.slice(0,7):''))
+      .filter(Boolean)
+      .sort();
+
+    let label='';
+    if(months.length>1){
+      const firstM=fmtMonthShort(months[0]);
+      const lastM=fmtMonthShort(months[months.length-1]);
+      const periodText=firstM===lastM ? firstM : `from ${firstM} to ${lastM}`;
+      label=`${g.name} (${periodText} – ${g.entries.length} months)`;
+    }else if(months.length===1){
+      label=`${g.name} (${fmtMonthShort(months[0])})`;
+    }else{
+      label=g.entries[0].desc;
+    }
+    groupedLines.push({d:label,f:totalFee});
+  });
+
+  return [...groupedLines, ...standalone, ...extraDraftItems];
+}
+
+/* ==========================================================================
+   8. REAL-TIME PC LOCAL HARD DRIVE SYNC (File System Access API + IndexedDB)
+   ========================================================================== */
+let driveHandle=null;
+const IDB_NAME='InvoiceFlowProDriveV3', IDB_STORE='handles';
+
+function idbOp(mode,fn){
+  return new Promise(res=>{
+    try{
+      if(!window.indexedDB)return res(null);
+      const req=indexedDB.open(IDB_NAME,1);
+      req.onupgradeneeded=()=>req.result.createObjectStore(IDB_STORE);
+      req.onsuccess=()=>{
+        const tx=req.result.transaction(IDB_STORE,mode);
+        const out=fn(tx.objectStore(IDB_STORE));
+        tx.oncomplete=()=>res(out?.result??true);
+        tx.onerror=()=>res(null);
+      };
+      req.onerror=()=>res(null);
+    }catch(e){res(null);}
+  });
+}
+
+async function restoreSavedDriveHandle(){
+  try{
+    const h=await idbOp('readonly',st=>st.get('file'));
+    if(!h)return;
+    driveHandle=h;
+    const perm=await h.queryPermission({mode:'readwrite'});
+    if(perm==='granted'){
+      await readFromDriveFile();
+      updateDrivePill('ok',`💾 Drive: ${h.name}`);
+    }else{
+      updateDrivePill('warn',`💾 Reconnect: ${h.name}`);
+    }
+  }catch(e){}
+}
+
+async function linkDriveFile(){
+  if(!window.showSaveFilePicker && !window.showOpenFilePicker){
+    alert('Local folder file sync works in desktop Chrome or Edge on your PC. On iPhone, your data saves offline automatically and syncs to your PC when online.');
+    return;
+  }
+  try{
+    if(driveHandle){
+      const perm=await driveHandle.requestPermission({mode:'readwrite'});
+      if(perm==='granted'){
+        await writeToDriveFile();
+        updateDrivePill('ok',`💾 Drive: ${driveHandle.name}`);
+        return;
+      }
+    }
+    const openExisting=confirm('Click OK to OPEN an existing InvoiceFlow_Data.json file on your PC, or Cancel to CREATE a new auto-sync file.');
+    if(openExisting && window.showOpenFilePicker){
+      const [h]=await window.showOpenFilePicker({types:[{description:'JSON Data',accept:{'application/json':['.json']}}]});
+      driveHandle=h;
+      await idbOp('readwrite',st=>st.put(h,'file'));
+      await readFromDriveFile();
+    }else{
+      const h=await window.showSaveFilePicker({
+        suggestedName:'InvoiceFlow_Data.json',
+        types:[{description:'JSON Data',accept:{'application/json':['.json']}}]
+      });
+      driveHandle=h;
+      await idbOp('readwrite',st=>st.put(h,'file'));
+      await writeToDriveFile();
+    }
+    updateDrivePill('ok',`💾 Drive: ${driveHandle.name}`);
+    runAutoRecurring();
+    render();
+  }catch(e){}
+}
+
+async function readFromDriveFile(){
+  if(!driveHandle)return;
+  const f=await driveHandle.getFile();
+  const txt=await f.text();
+  if(txt.trim()){
+    const parsed=JSON.parse(txt);
+    if(num(parsed.updatedAt)>num(S.updatedAt)){
+      normalizeState(parsed);
+      try{localStorage.setItem(LOCAL_KEY,JSON.stringify(S));}catch(e){}
+    }
+  }
+}
+
+async function writeToDriveFile(){
+  if(!driveHandle)return;
+  try{
+    const perm=await driveHandle.queryPermission({mode:'readwrite'});
+    if(perm!=='granted'){
+      updateDrivePill('warn',`💾 Re-auth: ${driveHandle.name}`);
+      return;
+    }
+    const writable=await driveHandle.createWritable();
+    await writable.write(JSON.stringify(S,null,2));
+    await writable.close();
+    updateDrivePill('ok',`💾 Saved: ${driveHandle.name}`);
+  }catch(e){
+    updateDrivePill('err','💾 Drive Write Error');
+  }
+}
+
+function updateDrivePill(cls,text){
+  const el=$('drive-pill');
+  if(!el)return;
+  el.className='pill '+cls;
+  el.textContent=text;
+}
+
+/* ==========================================================================
+   9. OFFLINE-FIRST QUEUE & TWO-WAY REAL-TIME CLOUD SYNC (iPhone <-> PC)
+   ========================================================================== */
+let cloudCfg={url:'',ws:''};
+let cloudES=null, cloudPushTimer=null, suppressCloudPush=false, hasUnsyncedChanges=false;
+
+try{hasUnsyncedChanges=localStorage.getItem(DIRTY_KEY)==='1';}catch(e){}
+
+function setDirtyFlag(dirty){
+  hasUnsyncedChanges=!!dirty;
+  try{
+    if(dirty)localStorage.setItem(DIRTY_KEY,'1');
+    else localStorage.removeItem(DIRTY_KEY);
+  }catch(e){}
+}
+
+function loadCloudConfig(){
+  if(location.hash.startsWith('#sync=')){
+    try{
+      const decoded=JSON.parse(atob(decodeURIComponent(location.hash.slice(6))));
+      if(decoded.url && decoded.ws){
+        cloudCfg={url:decoded.url.replace(/\/+$/,''),ws:decoded.ws.replace(/[^a-zA-Z0-9_-]/g,'')};
+        try{localStorage.setItem(CLOUD_CFG_KEY,JSON.stringify(cloudCfg));}catch(e){}
+        history.replaceState(null,'',location.pathname+location.search);
+      }
+    }catch(e){}
+  }else{
+    try{
+      const saved=JSON.parse(localStorage.getItem(CLOUD_CFG_KEY)||'null');
+      if(saved && saved.url && saved.ws)cloudCfg=saved;
+    }catch(e){}
+  }
+}
+
+function cloudEndpoint(){
+  if(!cloudCfg.url || !cloudCfg.ws)return '';
+  const base=cloudCfg.url.startsWith('http')?cloudCfg.url:'https://'+cloudCfg.url;
+  return `${base.replace(/\/+$/,'')}/invoiceflow/${cloudCfg.ws}.json`;
+}
+
+function updateCloudPill(cls,text){
+  const el=$('cloud-pill');
+  if(!el)return;
+  el.className='pill '+cls;
+  el.textContent=text;
+}
+
+async function syncReconcile(){
+  loadCloudConfig();
+  const ep=cloudEndpoint();
+  if(!ep){
+    updateCloudPill('','☁️ Cloud: Local Only');
+    return;
+  }
+  if(!navigator.onLine){
+    updateCloudPill('warn',hasUnsyncedChanges?'📴 Offline (Changes Queued)':'📴 Offline (Last Data Ready)');
+    return;
+  }
+  updateCloudPill('warn','☁️ Syncing...');
+  try{
+    const res=await fetch(ep,{cache:'no-store'});
+    if(!res.ok)throw new Error('HTTP '+res.status);
+    const remote=await res.json();
+    const remoteTime=remote && typeof remote==='object'?num(remote.updatedAt):0;
+
+    if(remoteTime>num(S.updatedAt) && !hasUnsyncedChanges){
+      normalizeState(remote);
+      try{localStorage.setItem(LOCAL_KEY,JSON.stringify(S));}catch(e){}
+      await writeToDriveFile();
+      runAutoRecurring(true);
+      render();
+      updateCloudPill('ok','☁️ Live Sync On');
+    }else if(hasUnsyncedChanges || num(S.updatedAt)>remoteTime){
+      await pushToCloudNow();
+    }else{
+      updateCloudPill('ok','☁️ Live Sync On');
+    }
+    startCloudStream(ep);
+  }catch(e){
+    updateCloudPill('warn',hasUnsyncedChanges?'📴 Offline (Changes Queued)':'📴 Offline (Last Data Ready)');
+  }
+}
+
+function startCloudStream(ep){
+  if(cloudES){try{cloudES.close();}catch(e){}}
+  try{
+    cloudES=new EventSource(ep);
+    cloudES.addEventListener('put',async ev=>{
+      try{
+        const payload=JSON.parse(ev.data);
+        const data=payload.path==='/'?payload.data:null;
+        if(data && typeof data==='object' && num(data.updatedAt)>num(S.updatedAt)){
+          suppressCloudPush=true;
+          normalizeState(data);
+          setDirtyFlag(false);
+          try{localStorage.setItem(LOCAL_KEY,JSON.stringify(S));}catch(e){}
+          await writeToDriveFile();
+          runAutoRecurring(true);
+          render();
+          suppressCloudPush=false;
+        }
+        updateCloudPill('ok','☁️ Live Sync On');
+      }catch(e){}
+    });
+    cloudES.onopen=()=>updateCloudPill('ok','☁️ Live Sync On');
+    cloudES.onerror=()=>{
+      if(!navigator.onLine)updateCloudPill('warn',hasUnsyncedChanges?'📴 Offline (Changes Queued)':'📴 Offline (Last Data Ready)');
+      else updateCloudPill('warn','☁️ Reconnecting...');
+    };
+  }catch(e){
+    updateCloudPill('ok','☁️ Connected');
+  }
+}
+
+async function pushToCloudNow(){
+  const ep=cloudEndpoint();
+  if(!ep || suppressCloudPush)return;
+  if(!navigator.onLine){
+    updateCloudPill('warn','📴 Offline (Changes Queued)');
+    return;
+  }
+  try{
+    updateCloudPill('warn','☁️ Syncing...');
+    const res=await fetch(ep,{
+      method:'PUT',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(S)
+    });
+    if(res.ok){
+      setDirtyFlag(false);
+      updateCloudPill('ok','☁️ Live Sync On');
+    }else{
+      updateCloudPill('err','☁️ Sync Error');
+    }
+  }catch(e){
+    updateCloudPill('warn','📴 Offline (Changes Queued)');
+  }
+}
+
+function persistAll(){
+  S.updatedAt=Date.now();
+  setDirtyFlag(true);
+  try{localStorage.setItem(LOCAL_KEY,JSON.stringify(S));}catch(e){}
+  writeToDriveFile();
+  clearTimeout(cloudPushTimer);
+  cloudPushTimer=setTimeout(pushToCloudNow,250);
+}
+
+/* ==========================================================================
+   10. LEDGER & BALANCE CALCULATIONS
+   ========================================================================== */
+const clientName=id=>(S.cl.find(c=>c.id===id)||{}).name||'Unknown Client';
+
+function clientBal(cid){
+  const c=S.cl.find(x=>x.id===cid)||{open:0};
+  const billed=S.inv.filter(i=>i.cid===cid).reduce((a,i)=>a+num(i.total),0);
+  const settled=S.pay.filter(p=>p.cid===cid).reduce((a,p)=>a+num(p.amt)+num(p.disc),0);
+  const unbilled=S.wk.filter(w=>w.cid===cid && !w.inv).reduce((a,w)=>a+num(w.fee),0);
+  return {pend:num(c.open)+billed-settled, unbilled};
+}
+
+function invDue(inv){
+  const c=S.cl.find(x=>x.id===inv.cid)||{open:0};
+  let pool=S.pay.filter(p=>p.cid===inv.cid).reduce((a,p)=>a+num(p.amt)+num(p.disc),0)-Math.max(0,num(c.open));
+  const sorted=S.inv.filter(i=>i.cid===inv.cid).sort((a,b)=>a.date.localeCompare(b.date)||a.no-b.no);
+  for(const i of sorted){
+    const used=Math.max(0,Math.min(pool,num(i.total)));
+    pool-=used;
+    if(i.id===inv.id)return Math.max(0,num(i.total)-used);
+  }
+  return num(inv.total);
+}
+
+function clientSelect(extraFn=''){
+  return `<select onchange="cur=this.value;${extraFn}go()">
+    <option value="">— Select Client —</option>
+    ${S.cl.map(c=>`<option value="${c.id}" ${c.id===cur?'selected':''}>${esc(c.name)}</option>`).join('')}
+  </select>`;
+}
+
+function toggleMenu(f){
+  document.body.classList.toggle('menu-open',typeof f==='boolean'?f:!document.body.classList.contains('menu-open'));
+}
+function go(newTab){
+  if(newTab)tab=newTab;
+  ed='';arm='';
+  render();
+}
+
+function delRec(type,id){
+  if(arm!==type+id){arm=type+id;render();return;}
+  arm='';
+  if(type==='cl'){
+    S.cl=S.cl.filter(x=>x.id!==id);
+    ['sv','wk','pay','inv'].forEach(k=>S[k]=S[k].filter(x=>x.cid!==id));
+    if(cur===id)cur='';
+  }else if(type==='cat'){
+    S.cat=S.cat.filter(x=>x.id!==id);
+  }else if(type==='sv'){
+    S.sv=S.sv.filter(x=>x.id!==id);
+  }else if(type==='wk'){
+    S.wk=S.wk.filter(x=>x.id!==id);
+  }else if(type==='pay'){
+    S.pay=S.pay.filter(x=>x.id!==id);
+  }else if(type==='inv'){
+    S.wk.forEach(w=>{if(w.inv===id)w.inv=null;});
+    S.inv=S.inv.filter(x=>x.id!==id);
+  }
+  persistAll();
+  render();
+}
+const delBtn=(t,id)=>`<button class="sm ${arm===t+id?'dng':''}" onclick="delRec('${t}','${id}')">${arm===t+id?'Confirm?':'✕'}</button>`;
+
+/* ==========================================================================
+   11. VIEWS & NAVIGATION
+   ========================================================================== */
+const TABS=[
+  {k:'dash',l:'Dashboard',ico:'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6'},
+  {k:'cl',l:'Clients',ico:'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z'},
+  {k:'cat',l:'Services / Items',ico:'M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10'},
+  {k:'wk',l:'Work & Recurring',ico:'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4'},
+  {k:'inv',l:'Invoices',ico:'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z'},
+  {k:'pay',l:'Receipts',ico:'M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z'},
+  {k:'led',l:'Ledger',ico:'M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z'},
+  {k:'set',l:'Cloud & Settings',ico:'M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z'}
+];
+const MOBILE_KEYS=['dash','cl','wk','inv','pay','led','set'];
+
+function render(){
+  $('drawer').innerHTML='<div class="dh">ADV. RAVINDER KUMAR SWAMI</div>'+TABS.map(t=>`<button class="${t.k===tab?'on':''}" onclick="go('${t.k}');toggleMenu(false)"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="${t.ico}"/></svg>${t.l}</button>`).join('');
+  $('dnav').innerHTML=TABS.map(t=>`<button class="${t.k===tab?'on':''}" onclick="go('${t.k}')">${t.l}</button>`).join('');
+  $('mnav').innerHTML=TABS.filter(t=>MOBILE_KEYS.includes(t.k)).map(t=>`
+    <button class="${t.k===tab?'on':''}" onclick="go('${t.k}')">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="${t.ico}"/></svg>
+      <span>${t.l.split(' ')[0]}</span>
+    </button>`).join('');
+  $('app').innerHTML=(toast?`<div class="card" style="background:var(--ok-soft);color:var(--ok);border-color:transparent;font-weight:600">${esc(toast)}</div>`:'')+Views[tab]();
+  toast='';
+}
+
+const Views={
+  dash(){
+    const totRecv=S.cl.reduce((a,c)=>a+Math.max(0,clientBal(c.id).pend),0);
+    const totUnbilled=S.cl.reduce((a,c)=>a+clientBal(c.id).unbilled,0);
+    const thisMonth=td().slice(0,7);
+    const collectedMonth=S.pay.filter(p=>p.date.startsWith(thisMonth)).reduce((a,p)=>a+num(p.amt),0);
+    const overdueInvs=S.inv.map(i=>({i,d:invDue(i)})).filter(x=>x.d>0 && x.i.dueDate && x.i.dueDate<td());
+    const overdueAmt=overdueInvs.reduce((a,x)=>a+x.d,0);
+    const dueWork=S.wk.filter(w=>!w.done && w.due).sort((a,b)=>a.due.localeCompare(b.due));
+
+    return `
+      ${backupBanner()}<div class="kpi-grid">
+        <div class="kpi"><div class="lbl">Total Receivables</div><div class="val r">${fmt(totRecv)}</div><div class="m">Across ${S.cl.length} clients</div></div>
+        <div class="kpi"><div class="lbl">Unbilled Work</div><div class="val">${fmt(totUnbilled)}</div><div class="m">Ready to invoice</div></div>
+        <div class="kpi"><div class="lbl">Collected (${new Date().toLocaleString('en-IN',{month:'short'})})</div><div class="val ok">${fmt(collectedMonth)}</div><div class="m">Payments received</div></div>
+        <div class="kpi"><div class="lbl">Overdue Invoices</div><div class="val ${overdueAmt>0?'r':''}">${fmt(overdueAmt)}</div><div class="m">${overdueInvs.length} invoice(s) past due</div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h3>Quick Actions</h3></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="p" onclick="go('inv')">+ Create A4 Invoice</button>
+          <button onclick="go('wk')">+ Log Client Work</button>
+          <button onclick="go('pay')">+ Record Receipt</button>
+          <button onclick="go('cat')">+ Add Service Item</button>
+          <button onclick="go('cl')">+ Add Client</button>
+        </div>
+      </div>
+
+      <div class="g2">
+        <div class="card tw">
+          <h3>Pending & Overdue Invoices</h3>
+          <table>
+            <tr><th>Client</th><th>Invoice</th><th class="n">Due</th><th></th></tr>
+            ${S.inv.map(i=>({i,d:invDue(i)})).filter(x=>x.d>0).slice(0,6).map(x=>`
+              <tr>
+                <td><b>${esc(clientName(x.i.cid))}</b><div class="m">Due ${fdate(x.i.dueDate)}</div></td>
+                <td>${esc(x.i.code||('INV-'+x.i.no))}</td>
+                <td class="n r"><b>${fmt(x.d)}</b></td>
+                <td class="n"><button class="sm" onclick="remindWA('${x.i.cid}')">Remind</button> <button class="sm" onclick="openInvoiceModal('${x.i.id}')">A4 View</button></td>
+              </tr>`).join('') || '<tr><td colspan="4" class="m">All invoices are settled!</td></tr>'}
+          </table>
+        </div>
+
+        <div class="card tw">
+          <h3>Upcoming & Scheduled Work</h3>
+          <table>
+            <tr><th>Client</th><th>Service</th><th>Due</th><th></th></tr>
+            ${dueWork.slice(0,6).map(w=>`
+              <tr>
+                <td>${esc(clientName(w.cid))}</td>
+                <td>${esc(w.desc)}</td>
+                <td class="${w.due<td()?'r':''}">${fdate(w.due)}</td>
+                <td class="n"><button class="sm" onclick="toggleWorkDone('${w.id}')">Done</button></td>
+              </tr>`).join('') || '<tr><td colspan="4" class="m">No pending deadlines</td></tr>'}
+          </table>
+        </div>
+      </div>`;
+  },
+
+  cl(){
+    return `
+      <div class="card">
+        <h3>Add New Client</h3>
+        <div class="g">
+          <label class="fld">Client / Business Name *<input id="c_name" placeholder="e.g. Verma Enterprises"></label>
+          <label class="fld">WhatsApp / Mobile<input id="c_phone" placeholder="10-digit number" inputmode="numeric"></label>
+          <label class="fld">Email<input id="c_email" placeholder="client@email.com" type="email"></label>
+          <label class="fld">Opening Balance (₹)<input id="c_open" placeholder="0" inputmode="decimal"></label>
+        </div>
+        <label class="fld" style="margin-bottom:10px">Address<input id="c_addr" placeholder="City, State"></label>
+        <button class="p" onclick="addClient()">+ Save Client</button>
+      </div>
+
+      <div class="card">
+        <h3>Import Many Clients from Excel</h3>
+        <div class="m" style="margin-bottom:8px">Columns: Client Name, Mobile, Email, Opening Balance, Address. Use a negative opening balance for an advance already received. Clients whose name already exists are skipped.</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><label class="pill" style="padding:8px 12px"><input type="file" accept=".xlsx,.xls,.csv" style="display:none" onchange="importClients(this)">⬆️ Import from Excel</label><button onclick="sampleXlsx()">⬇️ Download Sample Excel</button></div>
+      </div>
+
+      <div class="card tw">
+        <div class="card-head"><h3>Client Directory (${S.cl.length})</h3></div>
+        <table>
+          <tr><th>Client</th><th>Contact</th><th class="n">Unbilled</th><th class="n">Pending Balance</th><th>Actions</th></tr>
+          ${S.cl.map(c=>{
+            const b=clientBal(c.id);
+            if(ed===c.id){
+              return `<tr><td colspan="5">
+                <div class="g">
+                  <input id="ec_name" value="${esc(c.name)}" placeholder="Name">
+                  <input id="ec_phone" value="${esc(c.phone)}" placeholder="Phone">
+                  <input id="ec_email" value="${esc(c.email)}" placeholder="Email">
+                  <input id="ec_open" value="${num(c.open)}" placeholder="Opening ₹">
+                </div>
+                <input id="ec_addr" value="${esc(c.addr)}" placeholder="Address" style="margin-bottom:8px">
+                <button class="p sm" onclick="saveClient('${c.id}')">Save</button>
+                <button class="sm" onclick="ed='';render()">Cancel</button>
+              </td></tr>`;
+            }
+            return `<tr>
+              <td><b>${esc(c.name)}</b><div class="m">${esc(c.addr)}</div></td>
+              <td>${esc(c.phone)}<div class="m">${esc(c.email)}</div></td>
+              <td class="n">${fmt(b.unbilled)}</td>
+              <td class="n ${b.pend>0?'r':'ok'}"><b>${fmt(b.pend)}</b></td>
+              <td>
+                <button class="sm" onclick="cur='${c.id}';go('wk')">Work</button>
+                <button class="sm" onclick="cur='${c.id}';go('inv')">Bill</button>
+                <button class="sm" onclick="cur='${c.id}';go('led')">Statement</button>
+                <button class="sm" onclick="remindWA('${c.id}')">Remind</button>
+                <button class="sm" onclick="ed='${c.id}';render()">Edit</button>
+                ${delBtn('cl',c.id)}
+              </td>
+            </tr>`;
+          }).join('') || '<tr><td colspan="5" class="m">No clients added yet.</td></tr>'}
+        </table>
+      </div>`;
+  },
+
+  cat(){
+    return `
+      <div class="card">
+        <h3>Create Reusable Service Item</h3>
+        <p class="m" style="margin-top:-4px;margin-bottom:10px">Create your services once with a default fee. Reuse them across any client and customize the fee per client whenever needed.</p>
+        <div class="g">
+          <label class="fld">Service Name *<input id="it_name" placeholder="e.g. Monthly Accounting Retainer"></label>
+          <label class="fld">Default Fee (₹) *<input id="it_fee" placeholder="5000" inputmode="decimal"></label>
+          <label class="fld">Default Description (shown on A4 Invoice)<input id="it_desc" placeholder="e.g. Monthly bookkeeping & advisory"></label>
+        </div>
+        <button class="p" onclick="addCatalogItem()">+ Save Service Item</button>
+      </div>
+
+      <div class="card tw">
+        <h3>Saved Service Items (${S.cat.length})</h3>
+        <table>
+          <tr><th>Service Name</th><th>Description</th><th class="n">Default Fee</th><th>Actions</th></tr>
+          ${S.cat.map(it=>{
+            if(ed===it.id){
+              return `<tr><td colspan="4">
+                <div class="g">
+                  <input id="eit_name" value="${esc(it.name)}" placeholder="Service Name">
+                  <input id="eit_fee" value="${num(it.fee)}" placeholder="Default Fee ₹">
+                  <input id="eit_desc" value="${esc(it.desc)}" placeholder="Description">
+                </div>
+                <button class="p sm" onclick="saveCatalogItem('${it.id}')">Save</button>
+                <button class="sm" onclick="ed='';render()">Cancel</button>
+              </td></tr>`;
+            }
+            return `<tr>
+              <td><b>${esc(it.name)}</b></td>
+              <td class="m">${esc(it.desc||'—')}</td>
+              <td class="n"><b>${fmt(it.fee)}</b></td>
+              <td>
+                <button class="sm" onclick="ed='${it.id}';render()">Edit</button>
+                ${delBtn('cat',it.id)}
+              </td>
+            </tr>`;
+          }).join('') || '<tr><td colspan="4" class="m">No reusable service items created yet.</td></tr>'}
+        </table>
+      </div>`;
+  },
+
+  wk(){
+    const cWork=S.wk.filter(w=>w.cid===cur).sort((a,b)=>b.date.localeCompare(a.date));
+    const cRules=S.sv.filter(s=>s.cid===cur);
+    const catOptions=`<option value="">— Quick-fill from Service Catalog —</option>`+S.cat.map(it=>`<option value="${it.id}">${esc(it.name)} (${fmt(it.fee)})</option>`).join('');
+    const dayOpts=Array.from({length:28},(_,i)=>`<option value="${i+1}">${i+1}${[1,21].includes(i+1)?'st':[2,22].includes(i+1)?'nd':[3,23].includes(i+1)?'rd':'th'} of every month</option>`).join('');
+    const dueDayOpts=`<option value="0">No due date</option>`+Array.from({length:28},(_,i)=>`<option value="${i+1}">${i+1}${[1,21].includes(i+1)?'st':[2,22].includes(i+1)?'nd':[3,23].includes(i+1)?'rd':'th'}</option>`).join('');
+
+    return `
+      <div class="card">
+        <h3>Select Client</h3>
+        ${clientSelect()}
+      </div>
+      ${cur?`
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3 style="margin-bottom:2px">✍️ Add Custom Service / Work Done (Goes to Unbilled)</h3>
+            <div class="m">Write any custom service given to this client (or pick from your catalog) and enter its fee. It goes straight into Unbilled Work ready to generate a bill.</div>
+          </div>
+        </div>
+        <div class="g">
+          <label class="fld">Quick-fill from Catalog (Optional)<select onchange="fillWorkFromCat(this.value)">${catOptions}</select></label>
+          <label class="fld">Work Date<input id="w_date" type="date" value="${td()}"></label>
+          <label class="fld">Custom Service / Work Description *<input id="w_desc" placeholder="Type any custom service provided to client..."></label>
+          <label class="fld">Service Fee (₹) *<input id="w_fee" placeholder="0" inputmode="decimal"></label>
+          <label class="fld">Due Date (Optional)<input id="w_due" type="date"></label>
+        </div>
+        <button class="p" onclick="addWork()">+ Save to Unbilled Work</button>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3 style="margin-bottom:2px">⚡ Automatic Monthly Recurring Services (Work Only)</h3>
+            <div class="m">Automatically creates unbilled monthly work entries on your selected day. When generating a bill across multiple months, all months of each recurring service are combined into a single clear line item (e.g., <i>from Oct 2026 to Dec 2026</i>).</div>
+          </div>
+        </div>
+        <div class="g">
+          <label class="fld">Select Service Item<select onchange="fillRecFromCat(this.value)">${catOptions}</select></label>
+          <label class="fld">Recurring Service Name *<input id="s_name" placeholder="e.g. Monthly Advisory Retainer"></label>
+          <label class="fld">Monthly Fee (₹) *<input id="s_fee" placeholder="5000" inputmode="decimal"></label>
+          <label class="fld">Auto-Create Day (1–28)<select id="s_trig">${dayOpts}</select></label>
+          <label class="fld">Work Due Day<select id="s_due">${dueDayOpts}</select></label>
+          <label class="fld">Due Month<select id="s_nextm"><option value="0">Same Month</option><option value="1" selected>Next Month</option></select></label>
+        </div>
+        <button class="p" onclick="addRecurringRule()">+ Activate Monthly Schedule</button>
+
+        <div class="tw" style="margin-top:12px">
+          <table>
+            <tr><th>Recurring Service</th><th class="n">Fee</th><th>Schedule</th><th>Status</th><th>Actions</th></tr>
+            ${cRules.map(r=>{
+              if(ed===r.id){
+                return `<tr><td colspan="5">
+                  <div class="g">
+                    <input id="es_name" value="${esc(r.name)}" placeholder="Service Name">
+                    <input id="es_fee" value="${num(r.fee)}" placeholder="Fee ₹">
+                    <select id="es_trig">${Array.from({length:28},(_,i)=>`<option value="${i+1}" ${r.trigDay===(i+1)?'selected':''}>Day ${i+1}</option>`).join('')}</select>
+                    <select id="es_due"><option value="0">No Due Date</option>${Array.from({length:28},(_,i)=>`<option value="${i+1}" ${r.dueDay===(i+1)?'selected':''}>Due Day ${i+1}</option>`).join('')}</select>
+                    <select id="es_nextm"><option value="0" ${!r.dueNextMonth?'selected':''}>Same Month</option><option value="1" ${r.dueNextMonth?'selected':''}>Next Month</option></select>
+                  </div>
+                  <button class="p sm" onclick="saveRecurringRule('${r.id}')">Save</button>
+                  <button class="sm" onclick="ed='';render()">Cancel</button>
+                </td></tr>`;
+              }
+              const nextRun=getNextRunLabel(r);
+              return `<tr>
+                <td><b>${esc(r.name)}</b><div class="m">Next auto-run: ${nextRun}</div></td>
+                <td class="n"><b>${fmt(r.fee)}</b></td>
+                <td>Auto-creates unbilled work on <b>Day ${r.trigDay}</b>${r.dueDay?`<div class="m">Due Day ${r.dueDay} (${r.dueNextMonth?'Next':'Same'} mo)</div>`:''}</td>
+                <td><span class="badge ${r.active?'b-ok':'b-m'}">${r.active?'Active':'Paused'}</span></td>
+                <td>
+                  <button class="sm" onclick="toggleRuleActive('${r.id}')">${r.active?'Pause':'Resume'}</button>
+                  <button class="sm" onclick="ed='${r.id}';render()">Edit</button>
+                  ${delBtn('sv',r.id)}
+                </td>
+              </tr>`;
+            }).join('') || '<tr><td colspan="5" class="m">No automatic recurring rules set for this client.</td></tr>'}
+          </table>
+        </div>
+      </div>
+
+      <div class="card tw">
+        <div class="card-head">
+          <h3>Work Log (${cWork.length})</h3>
+          ${cWork.some(w=>!w.inv)?`<button class="p sm" onclick="go('inv')">Generate Bill for Unbilled Work →</button>`:''}
+        </div>
+        <table>
+          <tr><th>Date</th><th>Service Particulars</th><th class="n">Fee</th><th>Status</th><th>Actions</th></tr>
+          ${cWork.map(w=>{
+            if(ed===w.id){
+              return `<tr><td colspan="5">
+                <div class="g">
+                  <input id="ew_desc" value="${esc(w.desc)}">
+                  <input id="ew_fee" value="${num(w.fee)}">
+                  <input id="ew_due" type="date" value="${w.due||''}">
+                </div>
+                <button class="p sm" onclick="saveWork('${w.id}')">Save</button>
+                <button class="sm" onclick="ed='';render()">Cancel</button>
+              </td></tr>`;
+            }
+            return `<tr>
+              <td>${fdate(w.date)}</td>
+              <td>${esc(w.desc)}${w.sid?' <span class="badge b-p">Recurring</span>':''}${w.due?`<div class="m">Due: ${fdate(w.due)}</div>`:''}</td>
+              <td class="n"><b>${fmt(w.fee)}</b></td>
+              <td>
+                ${w.inv?'<span class="badge b-ok">Billed</span>':'<span class="badge b-w">Unbilled</span>'}
+                <button class="sm" style="margin-left:4px" onclick="toggleWorkDone('${w.id}')">${w.done?'✓ Done':'Mark Done'}</button>
+              </td>
+              <td>${w.inv?'<span class="m">Locked</span>':`<button class="sm" onclick="ed='${w.id}';render()">Edit</button> ${delBtn('wk',w.id)}`}</td>
+            </tr>`;
+          }).join('') || '<tr><td colspan="5" class="m">No work logged for this client yet.</td></tr>'}
+        </table>
+      </div>`:''}`;
+  },
+
+  inv(){
+    const unbilled=S.wk.filter(w=>w.cid===cur && !w.inv);
+    const cInvs=S.inv.filter(i=>i.cid===cur).sort((a,b)=>b.no-a.no);
+    const catOptions=`<option value="">— Add Service from Catalog —</option>`+S.cat.map(it=>`<option value="${it.id}">${esc(it.name)} (${fmt(it.fee)})</option>`).join('');
+    const previewLines=buildConsolidatedInvoiceItems(unbilled,invDraftItems,groupRecurringOnInvoice);
+
+    return `
+      <div class="card">
+        <h3>Select Client to Bill</h3>
+        ${clientSelect('invDraftItems=[];')}
+      </div>
+      ${cur?`
+      <div class="card">
+        <h3>Create A4 Service Invoice (No Tax / Pure Service Fee)</h3>
+        ${unbilled.length?`
+          <div style="margin-bottom:12px">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+              <span class="m" style="font-weight:700">Unbilled Work Entries (${unbilled.length}):</span>
+              <label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;cursor:pointer;color:var(--p)">
+                <input type="checkbox" style="width:16px;height:16px" ${groupRecurringOnInvoice?'checked':''} onchange="groupRecurringOnInvoice=this.checked;render()">
+                Combine multiple months of each recurring service into 1 invoice line (e.g., from Oct 2026 to Dec 2026)
+              </label>
+            </div>
+            <table>
+              <tr><th style="width:32px">✓</th><th>Date</th><th>Service Particulars</th><th class="n">Fee</th></tr>
+              ${unbilled.map(w=>`
+                <tr>
+                  <td><input type="checkbox" class="ub-chk" value="${w.id}" checked onchange="refreshInvoicePreview()" style="width:16px;height:16px"></td>
+                  <td>${fdate(w.date)}</td>
+                  <td>${esc(w.desc)}${w.sid?' <span class="badge b-p">Recurring</span>':''}</td>
+                  <td class="n">${fmt(w.fee)}</td>
+                </tr>`).join('')}
+            </table>
+          </div>`:''}
+
+        <div style="margin-bottom:12px">
+          <div class="m" style="font-weight:700;margin-bottom:6px">Add Extra Custom Service Line (Optional):</div>
+          <div class="g">
+            <select onchange="addDraftFromCat(this.value);this.value=''">${catOptions}</select>
+            <input id="di_desc" placeholder="Custom service description">
+            <input id="di_fee" placeholder="Fee (₹)" inputmode="decimal">
+            <button onclick="addCustomDraftItem()">+ Add Line</button>
+          </div>
+          ${invDraftItems.length?`
+            <table>
+              <tr><th>Extra Service Description</th><th class="n">Fee</th><th></th></tr>
+              ${invDraftItems.map((it,idx)=>`
+                <tr>
+                  <td>${esc(it.d)}</td>
+                  <td class="n">${fmt(it.f)}</td>
+                  <td class="n"><button class="sm" onclick="invDraftItems.splice(${idx},1);render()">✕</button></td>
+                </tr>`).join('')}
+            </table>`:''}
+        </div>
+
+        <div id="inv-preview-box" style="margin-bottom:12px;padding:10px 12px;background:var(--bg);border:1px solid var(--b);border-radius:8px">
+          <div class="m" style="font-weight:700;margin-bottom:6px">Invoice Line Items Preview (How it will print on A4):</div>
+          ${previewLines.length?previewLines.map((ln,idx)=>`
+            <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dashed var(--b);font-size:13px">
+              <span>${idx+1}. <b>${esc(ln.d)}</b></span>
+              <span><b>${fmt(ln.f)}</b></span>
+            </div>`).join(''):'<div class="m">No items selected yet.</div>'}
+        </div>
+
+        <div class="g">
+          <label class="fld">Invoice Date<input id="inv_date" type="date" value="${td()}"></label>
+          <label class="fld">Payment Due Date<input id="inv_due" type="date" value="${addDays(td(),num(S.set.dueDays)||7)}"></label>
+          <label class="fld">Invoice Discount (₹)<input id="inv_disc" placeholder="0" inputmode="decimal"></label>
+        </div>
+        <button class="p" onclick="generateInvoice()">Generate A4 Bill / Invoice</button>
+      </div>
+
+      <div class="card tw">
+        <h3>Client Invoices (${cInvs.length})</h3>
+        <table>
+          <tr><th>Invoice #</th><th>Date</th><th>Due Date</th><th class="n">Total</th><th class="n">Balance Due</th><th>Status</th><th>Actions</th></tr>
+          ${cInvs.map(i=>{
+            const d=invDue(i);
+            const od=d>0&&i.dueDate&&i.dueDate<td();
+            const status=(d<=0?'<span class="badge b-ok">Paid</span>':(d<num(i.total)?'<span class="badge b-w">Partial</span>':'<span class="badge b-r">Unpaid</span>'))+(od?' <span class="badge b-r">Overdue</span>':'');
+            return `<tr>
+              <td><b>${esc(i.code||('INV-'+i.no))}</b></td>
+              <td>${fdate(i.date)}</td>
+              <td>${fdate(i.dueDate)}</td>
+              <td class="n"><b>${fmt(i.total)}</b></td>
+              <td class="n ${d>0?'r':'ok'}"><b>${d>0?fmt(d):'₹0'}</b></td>
+              <td>${status}</td>
+              <td>
+                <button class="p sm" onclick="openInvoiceModal('${i.id}')">A4 Print / PDF</button>
+                <button class="sm" onclick="receivePay('${i.cid}')">Record Receipt</button>
+                ${delBtn('inv',i.id)}
+              </td>
+            </tr>`;
+          }).join('') || '<tr><td colspan="7" class="m">No invoices generated for this client yet.</td></tr>'}
+        </table>
+      </div>`:''}`;
+  },
+
+  pay(){
+    const cPays=S.pay.filter(p=>p.cid===cur).sort((a,b)=>b.date.localeCompare(a.date));
+    return `
+      <div class="card">
+        <h3>Select Client</h3>
+        ${clientSelect()}
+        ${cur?`<div style="margin-top:8px">Current Pending Balance: <b class="${clientBal(cur).pend>0?'r':'ok'}">${fmt(clientBal(cur).pend)}</b></div>`:''}
+      </div>
+      ${cur?`
+      <div class="card">
+        <h3>Record Receipt (Money Received)</h3>
+        <div class="g">
+          <label class="fld">Receipt Date<input id="p_date" type="date" value="${td()}"></label>
+          <label class="fld">Amount Received (₹) *<input id="p_amt" placeholder="0" inputmode="decimal"></label>
+          <label class="fld">Discount Allowed (₹)<input id="p_disc" placeholder="0" inputmode="decimal"></label>
+          <label class="fld">Receipt Mode<select id="p_mode"><option>UPI</option><option>Bank Transfer</option><option>Cash</option><option>Cheque</option></select></label>
+          <label class="fld">Reference / Note<input id="p_note" placeholder="UTR / Ref no."></label>
+        </div>
+        <button class="p" onclick="addPayment()">+ Save Receipt</button>
+      </div>
+
+      <div class="card tw">
+        <h3>Receipt History</h3>
+        <table>
+          <tr><th>Date</th><th>Mode & Reference</th><th class="n">Received</th><th class="n">Discount</th><th></th></tr>
+          ${cPays.map(p=>`
+            <tr>
+              <td>${fdate(p.date)}</td>
+              <td><b>${esc(p.mode)}</b> ${esc(p.note)}</td>
+              <td class="n ok"><b>${fmt(p.amt)}</b></td>
+              <td class="n">${p.disc?fmt(p.disc):'—'}</td>
+              <td class="n"><button class="sm" onclick="receiptWA('${p.id}')">Receipt</button> ${delBtn('pay',p.id)}</td>
+            </tr>`).join('') || '<tr><td colspan="5" class="m">No receipts recorded yet.</td></tr>'}
+        </table>
+      </div>`:''}`;
+  },
+
+  led(){
+    let html=`<div class="card">
+      <div class="card-head"><h3>Client Account Statement & Ledger</h3>${cur?`<div style="display:flex;gap:6px"><button class="sm" onclick="remindWA(cur)">💬 Remind</button><button class="p sm" onclick="openStatementModal()">A4 Print Statement</button></div>`:''}</div>
+      ${clientSelect()}
+      <div class="g" style="margin-top:8px">
+        <div style="grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap"><button class="sm" onclick="setLed(0)">This month</button><button class="sm" onclick="setLed(1)">Last month</button><button class="sm" onclick="setLed(2)">This financial year</button><button class="sm" onclick="setLed(3)">All time</button></div>
+        <label class="fld">From Date<input type="date" value="${ledF}" onchange="ledF=this.value;render()"></label>
+        <label class="fld">To Date<input type="date" value="${ledT}" onchange="ledT=this.value;render()"></label>
+      </div>
+    </div>`;
+    if(!cur)return html;
+    const c=S.cl.find(x=>x.id===cur);
+    const f=ledF||'0000-00-00', t=ledT||'9999-99-99';
+    const ev=[];
+    S.inv.filter(i=>i.cid===cur).forEach(i=>ev.push({d:i.date,x:`Invoice ${i.code||('INV-'+i.no)}`,dr:num(i.total),cr:0}));
+    S.pay.filter(p=>p.cid===cur).forEach(p=>{
+      if(num(p.amt)||num(p.disc))ev.push({d:p.date,x:`Receipt (${p.mode}${p.note?' - '+p.note:''})`,dr:0,cr:num(p.amt),ds:num(p.disc)});
+    });
+    ev.sort((a,b)=>a.d.localeCompare(b.d));
+    const ob=num(c.open)+ev.filter(e=>e.d<f).reduce((a,e)=>a+e.dr-e.cr-(e.ds||0),0);
+    let bal=ob;
+    const rows=ev.filter(e=>e.d>=f && e.d<=t).map(e=>{
+      bal+=e.dr-e.cr-(e.ds||0);
+      return `<tr><td>${fdate(e.d)}</td><td>${esc(e.x)}</td><td class="n">${e.dr?fmt(e.dr):''}</td><td class="n">${e.cr?fmt(e.cr):''}</td><td class="n">${e.ds?fmt(e.ds):''}</td><td class="n"><b>${fmt(bal)}</b></td></tr>`;
+    }).join('');
+    return html+`<div class="card tw">
+      <h3>Ledger: ${esc(c.name)}</h3>
+      ${(()=>{const q=ev.filter(x=>x.d>=f&&x.d<=t),s=k=>q.reduce((a,x)=>a+(x[k]||0),0);return '<div class="m" style="margin:4px 0 8px">In this period: Billed <b>'+fmt(s('dr'))+'</b> · Received <b>'+fmt(s('cr'))+'</b> · Discount given <b>'+fmt(s('ds'))+'</b></div>'})()}
+      <table>
+        <tr><th>Date</th><th>Particulars</th><th class="n">Billed (Dr)</th><th class="n">Received (Cr)</th><th class="n">Discount</th><th class="n">Balance</th></tr>
+        <tr><td></td><td><b>Opening Balance</b></td><td></td><td></td><td></td><td class="n"><b>${fmt(ob)}</b></td></tr>
+        ${rows}
+        <tr><td></td><td><b>Closing Balance Receivable</b></td><td></td><td></td><td></td><td class="n ${bal>0?'r':'ok'}"><b>${fmt(bal)}</b></td></tr>
+      </table>
+    </div>`;
+  },
+
+  set(){
+    const s=S.set;
+    const cleanSetCfg={url:(cloudCfg.url||'').trim().replace(/\/+$/,''),ws:(cloudCfg.ws||'').replace(/[^a-zA-Z0-9_-]/g,'')};
+    const magicLink=cleanSetCfg.url&&cleanSetCfg.ws
+      ? `${location.href.split('#')[0]}#sync=${encodeURIComponent(btoa(JSON.stringify(cleanSetCfg)))}`
+      : '';
+    return `
+      <div class="card">
+        <h3>☁️ Offline-First Cloud Sync (iPhone ↔ PC Anywhere)</h3>
+        <p class="m" style="margin-top:-4px;margin-bottom:10px">Your last saved data always works offline on your iPhone even when your PC has no internet. As soon as your PC reconnects, any changes you made on your iPhone automatically sync and save to your PC.</p>
+        <div class="g">
+          <label class="fld">Firebase Realtime Database URL<input id="cl_url" value="${esc(cloudCfg.url)}" placeholder="https://your-project-default-rtdb.firebaseio.com"></label>
+          <label class="fld">Private Workspace Secret ID<input id="cl_ws" value="${esc(cloudCfg.ws)}" placeholder="e.g. my-office-sync-2026"></label>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+          <button class="p" onclick="connectCloud()">Connect & Sync Now</button>
+          ${magicLink?`<button onclick="copyMagicLink()">🔗 Copy iPhone Magic Sync Link</button>`:''}
+        </div>
+        ${magicLink?`<div class="m">Open the copied Magic Sync Link in <b>iPhone Safari</b> and tap <b>Add to Home Screen</b> to auto-connect your iPhone in 1 tap.</div>`:''}
+      </div>
+
+      <div class="card">
+        <h3>💾 PC Local Hard Drive Real-Time Auto-Save</h3>
+        <p class="m" style="margin-top:-4px;margin-bottom:10px">Link a local JSON file on your laptop/PC drive. Every change on your PC—or synced from your iPhone when your PC comes back online—automatically saves to your local file.</p>
+        <button class="p" onclick="linkDriveFile()">${driveHandle?`Linked: ${esc(driveHandle.name)} (Change / Re-verify)`:'Link Local Drive File (.json)'}</button>
+        <button onclick="downloadBackup()">⬇️ Download Backup (.json)</button>
+        <label class="pill" style="margin-left:6px;padding:8px 12px">⬆️ Restore Backup<input type="file" accept=".json" style="display:none" onchange="uploadBackup(this)"></label>
+      </div>
+
+      <div class="card">
+        <h3>🏢 Business Profile & A4 Invoice Settings</h3>
+        <div class="g">
+          <label class="fld">Business / Firm Name<input id="st_biz" value="${esc(s.bizName)}"></label>
+          <label class="fld">Tagline / Subtitle<input id="st_tag" value="${esc(s.tagline)}"></label>
+          <label class="fld">Phone<input id="st_phone" value="${esc(s.phone)}"></label>
+          <label class="fld">Email<input id="st_email" value="${esc(s.email)}"></label>
+          <label class="fld">UPI ID (for A4 Invoice QR Code)<input id="st_upi" value="${esc(s.upi)}" placeholder="yourname@upi"></label>
+          <label class="fld">Invoice Prefix<input id="st_pref" value="${esc(s.prefix)}"></label>
+          <label class="fld">Default Due Days<input id="st_days" type="number" value="${num(s.dueDays)}"></label>
+        </div>
+        <label class="fld" style="margin-bottom:8px">Business Address<input id="st_addr" value="${esc(s.addr)}"></label>
+        <label class="fld" style="margin-bottom:10px">Default Invoice Footer Note<textarea id="st_notes" rows="2">${esc(s.notes)}</textarea></label>
+        <button class="p" onclick="saveSettings()">Save Business Settings</button>
+      </div>`;
+  }
+};
+
+/* ==========================================================================
+   12. CRUD HANDLERS & ACTIONS
+   ========================================================================== */
+function refreshInvoicePreview(){
+  const box=$('inv-preview-box');
+  if(!box)return;
+  const checkedIds=Array.from(document.querySelectorAll('.ub-chk:checked')).map(cb=>cb.value);
+  const selectedWork=S.wk.filter(w=>checkedIds.includes(w.id));
+  const lines=buildConsolidatedInvoiceItems(selectedWork,invDraftItems,groupRecurringOnInvoice);
+  box.innerHTML=`
+    <div class="m" style="font-weight:700;margin-bottom:6px">Invoice Line Items Preview (How it will print on A4):</div>
+    ${lines.length?lines.map((ln,idx)=>`
+      <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dashed var(--b);font-size:13px">
+        <span>${idx+1}. <b>${esc(ln.d)}</b></span>
+        <span><b>${fmt(ln.f)}</b></span>
+      </div>`).join(''):'<div class="m">No items selected yet.</div>'}`;
+}
+
+function addDays(dateStr,days){
+  const d=new Date(dateStr||td());
+  d.setDate(d.getDate()+days);
+  return d.toISOString().slice(0,10);
+}
+
+function getNextRunLabel(rule){
+  const now=new Date();
+  const y=now.getFullYear(), m=now.getMonth(), d=now.getDate();
+  const trig=rule.trigDay||1;
+  const target=d<trig ? new Date(y,m,trig) : new Date(y,m+1,trig);
+  return target.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
+}
+
+function addClient(){
+  const name=$('c_name').value.trim();
+  if(!name)return alert('Please enter a client name.');
+  const id=uid();
+  S.cl.push({id,name,phone:$('c_phone').value.trim(),email:$('c_email').value.trim(),open:num($('c_open').value),addr:$('c_addr').value.trim()});
+  cur=id;
+  persistAll();
+  toast='Client added.';
+  render();
+}
+
+function saveClient(id){
+  const c=S.cl.find(x=>x.id===id);
+  if(!c)return;
+  c.name=$('ec_name').value.trim()||c.name;
+  c.phone=$('ec_phone').value.trim();
+  c.email=$('ec_email').value.trim();
+  c.open=num($('ec_open').value);
+  c.addr=$('ec_addr').value.trim();
+  ed='';
+  persistAll();
+  render();
+}
+
+function addCatalogItem(){
+  const name=$('it_name').value.trim();
+  if(!name)return alert('Please enter a service name.');
+  S.cat.push({id:uid(),name,fee:num($('it_fee').value),desc:$('it_desc').value.trim()});
+  persistAll();
+  toast='Reusable service item saved.';
+  render();
+}
+
+function saveCatalogItem(id){
+  const it=S.cat.find(x=>x.id===id);
+  if(!it)return;
+  it.name=$('eit_name').value.trim()||it.name;
+  it.fee=num($('eit_fee').value);
+  it.desc=$('eit_desc').value.trim();
+  ed='';
+  persistAll();
+  render();
+}
+
+function fillWorkFromCat(catId){
+  const it=S.cat.find(x=>x.id===catId);
+  if(!it)return;
+  $('w_desc').value=it.desc?`${it.name} – ${it.desc}`:it.name;
+  $('w_fee').value=num(it.fee);
+}
+
+function fillRecFromCat(catId){
+  const it=S.cat.find(x=>x.id===catId);
+  if(!it)return;
+  $('s_name').value=it.name;
+  $('s_fee').value=num(it.fee);
+}
+
+function addWork(){
+  const desc=$('w_desc').value.trim();
+  if(!desc)return alert('Please enter custom service particulars.');
+  S.wk.push({
+    id:uid(),cid:cur,sid:null,svcName:'',m:'',
+    date:$('w_date').value||td(),
+    desc,fee:num($('w_fee').value),
+    due:$('w_due').value||'',
+    done:true,inv:null
+  });
+  persistAll();
+  toast='Custom work added to Unbilled Work.';
+  render();
+}
+
+function saveWork(id){
+  const w=S.wk.find(x=>x.id===id);
+  if(!w)return;
+  w.desc=$('ew_desc').value.trim()||w.desc;
+  w.fee=num($('ew_fee').value);
+  w.due=$('ew_due').value||'';
+  ed='';
+  persistAll();
+  render();
+}
+
+function toggleWorkDone(id){
+  const w=S.wk.find(x=>x.id===id);
+  if(!w)return;
+  w.done=!w.done;
+  persistAll();
+  render();
+}
+
+function addRecurringRule(){
+  const name=$('s_name').value.trim();
+  if(!name)return alert('Please enter the recurring service name.');
+  S.sv.push({
+    id:uid(),cid:cur,
+    name,
+    fee:num($('s_fee').value),
+    trigDay:parseInt($('s_trig').value,10)||1,
+    dueDay:parseInt($('s_due').value,10)||0,
+    dueNextMonth:$('s_nextm').value==='1',
+    active:true
+  });
+  runAutoRecurring();
+  persistAll();
+  toast='Automatic monthly recurring work schedule activated.';
+  render();
+}
+
+function saveRecurringRule(id){
+  const r=S.sv.find(x=>x.id===id);
+  if(!r)return;
+  r.name=$('es_name').value.trim()||r.name;
+  r.fee=num($('es_fee').value);
+  r.trigDay=parseInt($('es_trig').value,10)||1;
+  r.dueDay=parseInt($('es_due').value,10)||0;
+  r.dueNextMonth=$('es_nextm').value==='1';
+  ed='';
+  runAutoRecurring();
+  persistAll();
+  render();
+}
+
+function toggleRuleActive(id){
+  const r=S.sv.find(x=>x.id===id);
+  if(!r)return;
+  r.active=!r.active;
+  if(r.active)runAutoRecurring();
+  persistAll();
+  render();
+}
+
+function addDraftFromCat(catId){
+  const it=S.cat.find(x=>x.id===catId);
+  if(!it)return;
+  invDraftItems.push({d:it.desc?`${it.name} – ${it.desc}`:it.name,f:num(it.fee)});
+  render();
+}
+
+function addCustomDraftItem(){
+  const d=$('di_desc').value.trim();
+  const f=num($('di_fee').value);
+  if(!d)return;
+  invDraftItems.push({d,f});
+  render();
+}
+
+function generateInvoice(){
+  const checkedIds=Array.from(document.querySelectorAll('.ub-chk:checked')).map(cb=>cb.value);
+  const selectedWork=S.wk.filter(w=>checkedIds.includes(w.id));
+  const items=buildConsolidatedInvoiceItems(selectedWork,invDraftItems,groupRecurringOnInvoice);
+  if(!items.length)return alert('Select at least one unbilled work entry or add a service line item.');
+  const sub=items.reduce((a,x)=>a+num(x.f),0);
+  const disc=num($('inv_disc').value);
+  const total=Math.max(0,sub-disc);
+  const no=S.n++;
+  const code=(S.set.prefix||'INV-')+String(no).padStart(3,'0');
+  const invObj={
+    id:uid(),no,code,cid:cur,
+    date:$('inv_date').value||td(),
+    dueDate:$('inv_due').value||addDays(td(),num(S.set.dueDays)||7),
+    items,disc,total,
+    notes:S.set.notes||''
+  };
+  selectedWork.forEach(w=>w.inv=invObj.id);
+  S.inv.push(invObj);
+  invDraftItems=[];
+  persistAll();
+  openInvoiceModal(invObj.id);
+  render();
+}
+
+function setLed(k){
+  const d=new Date(),y=d.getFullYear(),m=d.getMonth(),p=n=>String(n).padStart(2,'0');
+  const iso=x=>x.getFullYear()+'-'+p(x.getMonth()+1)+'-'+p(x.getDate());
+  if(k===0){ledF=iso(new Date(y,m,1));ledT=iso(new Date(y,m+1,0));}
+  else if(k===1){ledF=iso(new Date(y,m-1,1));ledT=iso(new Date(y,m,0));}
+  else if(k===2){const fy=m>=3?y:y-1;ledF=iso(new Date(fy,3,1));ledT=iso(new Date(fy+1,2,31));}
+  else{ledF='';ledT='';}
+  render();
+}
+
+const NL=String.fromCharCode(10);
+function waSend(phone,m){
+  let ph=(phone||'').replace(/\D/g,'');
+  if(ph.length===10)ph='91'+ph;
+  window.open('https://wa.me/'+ph+'?text='+encodeURIComponent(m),'_blank');
+}
+function remindWA(cid){
+  const c=S.cl.find(x=>x.id===cid)||{},s=S.set,pend=clientBal(cid).pend;
+  if(pend<=0){toast='No pending balance for '+(c.name||'this client')+'.';render();return;}
+  const open=S.inv.filter(i=>i.cid===cid).map(i=>({i,d:invDue(i)})).filter(x=>x.d>0).sort((a,b)=>a.i.date.localeCompare(b.i.date));
+  let m='*'+(s.bizName||'Payment reminder')+'*'+NL+'Hello '+c.name+', a gentle reminder of your pending balance: *'+fmt(pend)+'*'+NL+NL
+    +open.map(x=>'• '+(x.i.code||('INV-'+x.i.no))+' ('+fdate(x.i.date)+'): '+fmt(x.d)+(x.i.dueDate&&x.i.dueDate<td()?' - overdue':'')).join(NL);
+  if(s.upi)m+=NL+NL+'*Pay via UPI:* '+s.upi;
+  m+=NL+NL+'Thank you!';
+  waSend(c.phone,m);
+}
+function receiptWA(pid){
+  const p=S.pay.find(x=>x.id===pid);if(!p)return;
+  const c=S.cl.find(x=>x.id===p.cid)||{},s=S.set;
+  let m='*'+(s.bizName||'Payment receipt')+'*'+NL+'Receipt - received with thanks from '+c.name+NL+'Date: '+fdate(p.date)+NL+'Amount: *'+fmt(p.amt)+'*';
+  if(p.disc)m+=NL+'Discount: '+fmt(p.disc);
+  m+=NL+'Mode: '+p.mode+(p.note?' ('+p.note+')':'')+NL+NL+'Balance pending now: *'+fmt(Math.max(0,clientBal(p.cid).pend))+'*'+NL+'Thank you!';
+  waSend(c.phone,m);
+}
+function backupBanner(){
+  const l=localStorage.ifLastBackup;
+  const days=l?Math.floor((Date.now()-new Date(l).getTime())/864e5):999;
+  if(days<7)return '';
+  return '<div class="card" style="border-color:var(--w,#d97706)"><div class="card-head"><h3>Back up your data</h3><button class="p sm" onclick="downloadBackup()">Download backup</button></div><div class="m">'+(l?'Last backup was '+days+' days ago.':'You have not downloaded a backup yet.')+' Your data lives in this browser, so keep a copy.</div></div>';
+}
+
+function loadXlsx(cb){
+  if(window.XLSX)return cb();
+  const s=document.createElement('script');
+  s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+  s.onload=cb;
+  s.onerror=()=>{toast='Could not load the Excel reader. Connect to the internet and try again.';render();};
+  document.head.appendChild(s);
+}
+function sampleXlsx(){
+  loadXlsx(()=>{
+    const ws=XLSX.utils.aoa_to_sheet([['Client Name','Mobile','Email','Opening Balance','Address'],['Sample Client One (delete this row)','9876543210','one@example.com',15000,'Jaipur, Rajasthan'],['Sample Client Two (delete this row)','9123456780','',0,'Delhi'],['Sample Client Three (delete this row)','9988776655','three@example.com',-2000,'Mumbai, Maharashtra']]);
+    const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Clients');
+    XLSX.writeFile(wb,'InvoiceFlow_Client_Import_Sample.xlsx');
+  });
+}
+function importClients(inp){
+  const file=inp.files[0];if(!file)return;
+  loadXlsx(()=>{
+    const r=new FileReader();
+    r.onload=()=>{
+      try{
+        const wb=XLSX.read(r.result,{type:'array'});
+        const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''});
+        const pick=(row,names)=>{for(const k in row){if(names.includes(k.toLowerCase().replace(/[^a-z]/g,'')))return String(row[k]).trim();}return '';};
+        let added=0,skipped=0,openTot=0;
+        const have=new Set(S.cl.map(c=>c.name.trim().toLowerCase()));
+        rows.forEach(row=>{
+          const name=pick(row,['clientname','name','client','businessname','clientbusinessname']);
+          if(!name||have.has(name.toLowerCase())){skipped++;return;}
+          let ph=pick(row,['mobile','phone','whatsapp','mobilenumber','whatsappmobile','contact']).replace(/[^0-9]/g,'');
+          if(ph.length===12&&ph.startsWith('91'))ph=ph.slice(2);
+          const open=parseFloat(pick(row,['openingbalance','opening','openingbal','balance']).replace(/[^0-9.-]/g,''))||0;
+          S.cl.push({id:uid(),name,phone:ph,email:pick(row,['email','emailid']),open,addr:pick(row,['address','city'])});
+          have.add(name.toLowerCase());added++;openTot+=open;
+        });
+        persistAll();
+        toast='Imported '+added+' clients (opening balance total '+fmt(openTot)+'). Skipped '+skipped+' blank or duplicate rows.';
+      }catch(x){toast='Could not read that file. Use the sample Excel format.';}
+      inp.value='';render();
+    };
+    r.readAsArrayBuffer(file);
+  });
+}
+
+function receivePay(cid){
+  cur=cid;
+  $('print-modal').style.display='none';
+  go('pay');
+}
+
+function addPayment(){
+  const amt=num($('p_amt').value);
+  const disc=num($('p_disc').value);
+  if(!amt && !disc)return alert('Enter amount received or discount.');
+  S.pay.push({
+    id:uid(),cid:cur,
+    date:$('p_date').value||td(),
+    amt,disc,
+    mode:$('p_mode').value,
+    note:$('p_note').value.trim()
+  });
+  persistAll();
+  toast='Receipt recorded.';
+  render();
+}
+
+function saveSettings(){
+  S.set={
+    bizName:$('st_biz').value.trim(),
+    tagline:$('st_tag').value.trim(),
+    phone:$('st_phone').value.trim(),
+    email:$('st_email').value.trim(),
+    upi:$('st_upi').value.trim(),
+    prefix:$('st_pref').value.trim()||'INV-',
+    dueDays:num($('st_days').value)||7,
+    addr:$('st_addr').value.trim(),
+    notes:$('st_notes').value.trim()
+  };
+  persistAll();
+  toast='Business settings saved.';
+  render();
+}
+
+async function connectCloud(){
+  const url=$('cl_url').value.trim().replace(/\/+$/,'');
+  const ws=$('cl_ws').value.trim().replace(/[^a-zA-Z0-9_-]/g,'');
+  if(!url || !ws)return alert('Please enter both the Firebase Database URL and a Workspace ID.');
+  cloudCfg={url,ws};
+  try{localStorage.setItem(CLOUD_CFG_KEY,JSON.stringify(cloudCfg));}catch(e){}
+  await syncReconcile();
+  toast='Cloud sync connected!';
+  render();
+}
+
+function copyMagicLink(){
+  const cleanCfg={url:(cloudCfg.url||'').trim().replace(/\/+$/,''),ws:(cloudCfg.ws||'').replace(/[^a-zA-Z0-9_-]/g,'')};
+  const link=`${location.href.split('#')[0]}#sync=${encodeURIComponent(btoa(JSON.stringify(cleanCfg)))}`;
+  if(navigator.clipboard)navigator.clipboard.writeText(link).then(()=>alert('Magic Sync Link copied! Open this link in iPhone Safari and tap Add to Home Screen.')).catch(()=>prompt('Copy this link:',link));
+  else prompt('Copy this link:',link);
+}
+
+function downloadBackup(){
+  localStorage.ifLastBackup=td();
+  const blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=`InvoiceFlow_Backup_${td()}.json`;
+  a.click();
+}
+
+function uploadBackup(inp){
+  const f=inp.files[0];
+  if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      const parsed=JSON.parse(r.result);
+      if(!Array.isArray(parsed.cl))throw new Error('Invalid');
+      normalizeState(parsed);
+      persistAll();
+      toast='Backup restored successfully.';
+      render();
+    }catch(e){alert('Invalid JSON backup file.');}
+  };
+  r.readAsText(f);
+}
+
+/* ==========================================================================
+   13. TRUE A4 PRINTABLE INVOICE & STATEMENT MODALS
+   ========================================================================== */
+function openInvoiceModal(invId){
+  const inv=S.inv.find(x=>x.id===invId);
+  if(!inv)return;
+  const c=S.cl.find(x=>x.id===inv.cid)||{name:'Client'};
+  const s=S.set;
+  const due=invDue(inv);
+  const sub=inv.items.reduce((a,x)=>a+num(x.f),0);
+  const upiUri=s.upi?`upi://pay?pa=${encodeURIComponent(s.upi)}&pn=${encodeURIComponent(s.bizName||'Business')}&am=${due.toFixed(2)}&cu=INR&tn=${encodeURIComponent(inv.code||('INV-'+inv.no))}`:'';
+  const qrSvg=(upiUri && due>0)?MiniQR.makeSVG(upiUri,114):'';
+
+  const modal=$('print-modal');
+  modal.style.display='block';
+  modal.innerHTML=`
+    <div class="print-toolbar noprint">
+      <button onclick="$('print-modal').style.display='none'">← Close</button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button onclick="receivePay('${inv.cid}')">💰 Record Receipt</button>
+        <button onclick="shareWhatsApp('${inv.id}')">💬 Share WhatsApp</button>
+        <button class="p" onclick="window.print()">🖨️ Print A4 / Save PDF</button>
+      </div>
+    </div>
+    <div class="a4-sheet">
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #0f766e;padding-bottom:14px;gap:16px">
+          <div>
+            <div style="font-size:22px;font-weight:800;color:#0f766e">${esc(s.bizName||'Your Business Name')}</div>
+            ${s.tagline?`<div style="font-size:12.5px;color:#475569;margin-top:2px">${esc(s.tagline)}</div>`:''}
+            <div style="font-size:12.5px;color:#334155;margin-top:6px">${esc(s.addr)}</div>
+            <div style="font-size:12.5px;color:#334155">${esc(s.phone)} ${s.email?' • '+esc(s.email):''}</div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:24px;font-weight:800;letter-spacing:1px;color:#0f172a">INVOICE</div>
+            <div style="font-size:13.5px;margin-top:4px"><b>Invoice #:</b> ${esc(inv.code||('INV-'+inv.no))}</div>
+            <div style="font-size:13px"><b>Date:</b> ${fdate(inv.date)}</div>
+            <div style="font-size:13px"><b>Due Date:</b> ${fdate(inv.dueDate)}</div>
+          </div>
+        </div>
+
+        <div style="margin-top:16px;padding:12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px">
+          <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#64748b">Bill To</div>
+          <div style="font-size:15.5px;font-weight:700;color:#0f172a;margin-top:2px">${esc(c.name)}</div>
+          ${c.addr?`<div style="font-size:13px;color:#334155">${esc(c.addr)}</div>`:''}
+          <div style="font-size:13px;color:#334155">${esc(c.phone)} ${c.email?' • '+esc(c.email):''}</div>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th style="width:48px;text-align:center">#</th>
+              <th>Service Particulars</th>
+              <th style="width:140px;text-align:right">Fee (₹)</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${inv.items.map((it,idx)=>`
+              <tr>
+                <td style="text-align:center">${idx+1}</td>
+                <td>${esc(it.d)}</td>
+                <td style="text-align:right;font-weight:600">${fmt(it.f)}</td>
+              </tr>`).join('')}
+          </tbody>
+        </table>
+
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-top:16px;gap:20px;flex-wrap:wrap">
+          <div>
+            ${qrSvg?`
+              <div style="display:flex;align-items:center;gap:12px;padding:10px;border:1px solid #cbd5e1;border-radius:8px">
+                ${qrSvg}
+                <div style="font-size:12px;color:#334155">
+                  <div style="font-weight:700;color:#0f172a;font-size:13px">Scan to Pay via UPI</div>
+                  <div>Amount: <b>${fmt(due)}</b></div>
+                  <div>UPI ID: <b>${esc(s.upi)}</b></div>
+                </div>
+              </div>`:''}
+          </div>
+
+          <div class="a4-totals">
+            <div><span>Subtotal</span><span>${fmt(sub)}</span></div>
+            ${num(inv.disc)>0?`<div><span>Discount</span><span>-${fmt(inv.disc)}</span></div>`:''}
+            <div><span>Invoice Total</span><span>${fmt(inv.total)}</span></div>
+            <div><span>Balance Due</span><span style="color:${due>0?'#dc2626':'#059669'}">${due>0?fmt(due):'PAID'}</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:28px;border-top:1px solid #cbd5e1;padding-top:12px;display:flex;justify-content:space-between;align-items:flex-end;gap:20px">
+        <div style="font-size:12px;color:#475569;max-width:62%">
+          <b>Notes & Terms:</b><br>${esc(inv.notes||s.notes||'')}
+        </div>
+        <div style="text-align:right;min-width:180px">
+          <div style="height:36px"></div>
+          <div style="border-top:1px solid #94a3b8;padding-top:4px;font-size:12px;font-weight:700;color:#0f172a">Authorized Signatory</div>
+          <div style="font-size:11px;color:#64748b">${esc(s.bizName||'')}</div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function openStatementModal(){
+  const c=S.cl.find(x=>x.id===cur);
+  if(!c)return;
+  const s=S.set;
+  const f=ledF||'0000-00-00', t=ledT||'9999-99-99';
+  const ev=[];
+  S.inv.filter(i=>i.cid===cur).forEach(i=>ev.push({d:i.date,x:`Invoice ${i.code||('INV-'+i.no)}`,dr:num(i.total),cr:0}));
+  S.pay.filter(p=>p.cid===cur).forEach(p=>{
+    if(num(p.amt)||num(p.disc))ev.push({d:p.date,x:`Receipt (${p.mode})`,dr:0,cr:num(p.amt),ds:num(p.disc)});
+  });
+  ev.sort((a,b)=>a.d.localeCompare(b.d));
+  const ob=num(c.open)+ev.filter(e=>e.d<f).reduce((a,e)=>a+e.dr-e.cr-(e.ds||0),0);
+  let bal=ob;
+  const rows=ev.filter(e=>e.d>=f && e.d<=t).map(e=>{
+    bal+=e.dr-e.cr-(e.ds||0);
+    return `<tr><td>${fdate(e.d)}</td><td>${esc(e.x)}</td><td style="text-align:right">${e.dr?fmt(e.dr):''}</td><td style="text-align:right">${e.cr?fmt(e.cr):''}</td><td style="text-align:right">${e.ds?fmt(e.ds):''}</td><td style="text-align:right;font-weight:600">${fmt(bal)}</td></tr>`;
+  }).join('');
+
+  const modal=$('print-modal');
+  modal.style.display='block';
+  modal.innerHTML=`
+    <div class="print-toolbar noprint">
+      <button onclick="$('print-modal').style.display='none'">← Close</button>
+      <button class="p" onclick="window.print()">🖨️ Print A4 Statement</button>
+    </div>
+    <div class="a4-sheet">
+      <div>
+        <div style="display:flex;justify-content:space-between;border-bottom:2px solid #0f766e;padding-bottom:12px">
+          <div>
+            <div style="font-size:20px;font-weight:800;color:#0f766e">${esc(s.bizName||'Business Statement')}</div>
+            <div style="font-size:12.5px;color:#334155">${esc(s.addr)} • ${esc(s.phone)}</div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:18px;font-weight:800">STATEMENT OF ACCOUNT</div>
+            <div style="font-size:12.5px">Generated: ${fdate(td())}</div>
+          </div>
+        </div>
+        <div style="margin-top:14px"><b>Client:</b> ${esc(c.name)} ${c.phone?'('+esc(c.phone)+')':''}</div>
+        ${(()=>{const q=ev.filter(x=>x.d>=f&&x.d<=t),s=k=>q.reduce((a,x)=>a+(x[k]||0),0);return '<div style="margin-top:6px;font-size:12.5px">Period: '+(ledF?fdate(ledF):'Beginning')+' to '+(ledT?fdate(ledT):fdate(td()))+' &nbsp;|&nbsp; Billed <b>'+fmt(s('dr'))+'</b> &nbsp;|&nbsp; Received <b>'+fmt(s('cr'))+'</b> &nbsp;|&nbsp; Discount given <b>'+fmt(s('ds'))+'</b></div>'})()}
+        <table>
+          <thead><tr><th>Date</th><th>Particulars</th><th style="text-align:right">Billed</th><th style="text-align:right">Received</th><th style="text-align:right">Discount</th><th style="text-align:right">Balance</th></tr></thead>
+          <tbody>
+            <tr><td></td><td><b>Opening Balance</b></td><td></td><td></td><td></td><td style="text-align:right"><b>${fmt(ob)}</b></td></tr>
+            ${rows}
+            <tr><td></td><td><b>Closing Balance Receivable</b></td><td></td><td></td><td></td><td style="text-align:right"><b>${fmt(bal)}</b></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="font-size:12px;color:#64748b;border-top:1px solid #cbd5e1;padding-top:10px">
+        Total Client Receivable Balance: <b>${fmt(bal)}</b>
+      </div>
+    </div>`;
+}
+
+function shareWhatsApp(invId){
+  const inv=S.inv.find(x=>x.id===invId);
+  const c=S.cl.find(x=>x.id===inv.cid)||{};
+  const s=S.set;
+  const due=invDue(inv);
+  let msg=`*${s.bizName||'Invoice'}*\nInvoice: *${inv.code||('INV-'+inv.no)}* (${fdate(inv.date)})\nClient: ${c.name}\n\n`
+    +inv.items.map(it=>`• ${it.d}: ${fmt(it.f)}`).join('\n')
+    +`\n\n*Total:* ${fmt(inv.total)}\n*Balance Due:* ${fmt(due)}`;
+  if(s.upi && due>0)msg+=`\n*Pay via UPI:* ${s.upi}`;
+  let ph=(c.phone||'').replace(/\D/g,'');
+  if(ph.length===10)ph='91'+ph;
+  window.open(`https://wa.me/${ph}?text=${encodeURIComponent(msg)}`,'_blank');
+}
+
+function openInstallHelp(){$('help-modal').style.display='block';}
+
+/* ==========================================================================
+   14. STARTUP, OFFLINE RECONNECT & BACKGROUND AUTOMATIC SCHEDULER HOOKS
+   ========================================================================== */
+(async function boot(){
+  runAutoRecurring();
+  render();
+  await restoreSavedDriveHandle();
+  await syncReconcile();
+  window.addEventListener('online',()=>syncReconcile());
+  window.addEventListener('offline',()=>updateCloudPill('warn',hasUnsyncedChanges?'📴 Offline (Changes Queued)':'📴 Offline (Last Data Ready)'));
+  document.addEventListener('visibilitychange',()=>{
+    if(!document.hidden){
+      runAutoRecurring();
+      syncReconcile();
+    }
+  });
+  setInterval(()=>{
+    runAutoRecurring(true);
+    if(hasUnsyncedChanges && navigator.onLine)pushToCloudNow();
+  },30000);
+})();
+</script>
+</body>
+</html>
