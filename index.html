@@ -173,7 +173,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
     </div>
     <div class="status-row">
       <span id="cloud-pill" class="pill" onclick="go('set')">☁️ Cloud: Local Only</span>
-      <span id="drive-pill" class="pill" onclick="linkDriveFile()">💾 Link PC Drive</span>
+      <span id="drive-pill" class="pill" onclick="openDriveMenu()">💾 Link PC Drive</span>
       <button class="sm" onclick="openInstallHelp()">📱 iPhone App</button>
       <button id="theme-btn" class="sm" onclick="toggleTheme()">🌙 Night Mode</button>
     </div>
@@ -636,40 +636,61 @@ async function restoreSavedDriveHandle(){
   }catch(e){}
 }
 
-async function linkDriveFile(){
-  if(!window.showSaveFilePicker && !window.showOpenFilePicker){
-    alert('Local folder file sync works in desktop Chrome or Edge on your PC. On iPhone, your data saves offline automatically and syncs to your PC when online.');
-    return;
-  }
-  try{
-    if(driveHandle){
-      const perm=await driveHandle.requestPermission({mode:'readwrite'});
-      if(perm==='granted'){
-        await writeToDriveFile();
-        updateDrivePill('ok',`💾 Drive: ${driveHandle.name}`);
-        return;
-      }
-    }
-    const openExisting=confirm('Click OK to OPEN an existing InvoiceFlow_Data.json file on your PC, or Cancel to CREATE a new auto-sync file.');
-    if(openExisting && window.showOpenFilePicker){
-      const [h]=await window.showOpenFilePicker({types:[{description:'JSON Data',accept:{'application/json':['.json']}}]});
-      driveHandle=h;
-      await idbOp('readwrite',st=>st.put(h,'file'));
-      await readFromDriveFile();
-    }else{
-      const h=await window.showSaveFilePicker({
-        suggestedName:'InvoiceFlow_Data.json',
-        types:[{description:'JSON Data',accept:{'application/json':['.json']}}]
-      });
-      driveHandle=h;
-      await idbOp('readwrite',st=>st.put(h,'file'));
-      await writeToDriveFile();
-    }
-    updateDrivePill('ok',`💾 Drive: ${driveHandle.name}`);
-    runAutoRecurring();
-    render();
-  }catch(e){}
+const DRIVE_TYPES=[{description:'JSON Data',accept:{'application/json':['.json']}}];
+function driveFail(t,e){
+  updateDrivePill('err','\u{1F4BE} Not linked');
+  const n=e&&e.name&&e.name!=='AbortError'?' ('+e.name+': '+(e.message||'')+')':'';
+  toast=t+n;render();
 }
+function driveClose(){const m=$('drive-menu');if(m)m.remove();}
+function openDriveMenu(){
+  if(window.top!==window.self){driveFail('This page is open inside a preview frame, so the browser blocks file linking. Open your own https link or the index.html file in a normal Chrome or Edge tab.');return;}
+  if(!window.showSaveFilePicker||!window.showOpenFilePicker){driveFail('Linking a file works only in Chrome or Edge on a PC or laptop. It does not work in Safari, Firefox or on a phone. Open the app in Chrome or Edge on your PC.');return;}
+  driveClose();
+  const m=document.createElement('div');
+  m.id='drive-menu';
+  m.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:99;display:flex;align-items:center;justify-content:center;padding:16px';
+  m.innerHTML=`<div class="card" style="max-width:380px;width:100%">
+    <h3>Link a data file on this PC</h3>
+    <p class="m" style="margin:0 0 10px">Put the file inside your Google Drive or OneDrive folder if you want it backed up to the cloud.</p>
+    ${driveHandle?`<button class="p" style="width:100%;margin-bottom:8px" onclick="driveReconnect()">Reconnect ${esc(driveHandle.name)}</button>`:''}
+    <button class="p" style="width:100%;margin-bottom:8px" onclick="driveCreate()">Create new data file</button>
+    <button style="width:100%;margin-bottom:8px" onclick="driveOpen()">Open existing data file</button>
+    <button style="width:100%" onclick="driveClose()">Cancel</button>
+  </div>`;
+  document.body.appendChild(m);
+}
+async function driveFinish(h,readFirst){
+  driveHandle=h;
+  await idbOp('readwrite',st=>st.put(h,'file'));
+  if(readFirst)await readFromDriveFile();
+  await writeToDriveFile();
+  updateDrivePill('ok','\u{1F4BE} Drive: '+h.name);
+  toast='PC file linked: '+h.name+'. Changes now save to it automatically.';
+  runAutoRecurring();render();
+}
+async function driveCreate(){
+  try{
+    const h=await window.showSaveFilePicker({suggestedName:'InvoiceFlow_Data.json',types:DRIVE_TYPES});
+    driveClose();await driveFinish(h,false);
+  }catch(e){driveClose();if(e.name!=='AbortError')driveFail('Could not create the file.',e);}
+}
+async function driveOpen(){
+  try{
+    const r=await window.showOpenFilePicker({types:DRIVE_TYPES});
+    driveClose();await driveFinish(r[0],true);
+  }catch(e){driveClose();if(e.name!=='AbortError')driveFail('Could not open the file.',e);}
+}
+async function driveReconnect(){
+  try{
+    const p=await driveHandle.requestPermission({mode:'readwrite'});
+    driveClose();
+    if(p!=='granted'){driveFail('Permission was not given. Tap the Drive button again and choose Allow.');return;}
+    await readFromDriveFile();await writeToDriveFile();
+    updateDrivePill('ok','\u{1F4BE} Drive: '+driveHandle.name);render();
+  }catch(e){driveClose();driveFail('Could not reconnect to the file.',e);}
+}
+function linkDriveFile(){openDriveMenu();}
 
 async function readFromDriveFile(){
   if(!driveHandle)return;
@@ -1420,7 +1441,7 @@ const Views={
       <div class="card">
         <h3>💾 PC Local Hard Drive Real-Time Auto-Save</h3>
         <p class="m" style="margin-top:-4px;margin-bottom:10px">Link a local JSON file on your laptop/PC drive. Every change on your PC—or synced from your iPhone when your PC comes back online—automatically saves to your local file.</p>
-        <button class="p" onclick="linkDriveFile()">${driveHandle?`Linked: ${esc(driveHandle.name)} (Change / Re-verify)`:'Link Local Drive File (.json)'}</button>
+        <button class="p" onclick="openDriveMenu()">${driveHandle?`Linked: ${esc(driveHandle.name)} (Change / Re-verify)`:'Link Local Drive File (.json)'}</button>
         <button onclick="downloadBackup()">⬇️ Download Backup (.json)</button>
         <label class="pill" style="margin-left:6px;padding:8px 12px">⬆️ Restore Backup<input type="file" accept=".json" style="display:none" onchange="uploadBackup(this)"></label>
       </div>
