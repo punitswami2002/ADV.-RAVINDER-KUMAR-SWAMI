@@ -416,6 +416,31 @@ function snapshotBefore(){
     localStorage.setItem(PREV_KEY,JSON.stringify(arr.slice(0,3)));
   }catch(e){}
 }
+function removeDemo(){
+  const names=['Sharma Logistics & Co.','Verma Builders Pvt Ltd'];
+  const catNames=['Monthly Retainer & Advisory','Annual Documentation & Review','Project Feasibility & Valuation Report'];
+  const catDescs=['Monthly consultation and account records management','Annual statement compilation and verification','Detailed financial projection and feasibility report'];
+  const ids=S.cl.filter(c=>names.includes(c.name)).map(c=>c.id);
+  const demoCat=S.cat.filter(x=>catNames.includes(x.name)&&catDescs.includes(x.desc));
+  if(!ids.length&&!demoCat.length){toast='No demo data found on this device.';render();return;}
+  snapshotBefore();
+  const before=recCount(S);
+  S.cl=S.cl.filter(c=>!ids.includes(c.id));
+  ['sv','wk','pay','inv'].forEach(k=>{S[k]=S[k].filter(x=>!ids.includes(x.cid));});
+  S.cat=S.cat.filter(x=>!demoCat.includes(x));
+  persistAll();
+  toast='Removed the demo data ('+(before-recCount(S))+' records). Your own clients and entries were kept.';
+  render();
+}
+function eraseAll(){
+  const t=prompt('This erases ALL clients, work, invoices and receipts on every device linked to your cloud. Your business details are kept. Type ERASE to confirm.');
+  if((t||'').trim().toUpperCase()!=='ERASE')return;
+  snapshotBefore();
+  S.cl=[];S.cat=[];S.sv=[];S.wk=[];S.pay=[];S.inv=[];S.n=1;
+  persistAll();
+  toast='All data erased. If this was a mistake, tap Restore Earlier Copy.';
+  render();
+}
 function restorePrev(){
   try{
     const arr=JSON.parse(localStorage.getItem(PREV_KEY)||'[]');
@@ -1468,6 +1493,8 @@ const Views={
         <button class="p" onclick="openDriveMenu()">${driveHandle?`Linked: ${esc(driveHandle.name)} (Change / Re-verify)`:'Link Local Drive File (.json)'}</button>
         <button onclick="downloadBackup()">⬇️ Download Backup (.json)</button>
         <button style="margin-left:6px" onclick="restorePrev()">↩️ Restore Earlier Copy</button>
+        <button style="margin-left:6px" onclick="removeDemo()">🧹 Remove Demo Data</button>
+        <button style="margin-left:6px;color:#dc2626" onclick="eraseAll()">🗑️ Erase Everything</button>
         <label class="pill" style="margin-left:6px;padding:8px 12px">⬆️ Restore Backup<input type="file" accept=".json" style="display:none" onchange="uploadBackup(this)"></label>
       </div>
 
