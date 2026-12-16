@@ -402,6 +402,32 @@ const MiniQR=(function(){
    ========================================================================== */
 const LOCAL_KEY='invoiceflow_pro_v3';
 const DIRTY_KEY='invoiceflow_dirty_flag_v3';
+const SYNCED_KEY='invoiceflow_synced_v3';
+const PREV_KEY='invoiceflow_prev_copies_v3';
+function recCount(x){return ((x&&x.cl||[]).length+(x&&x.inv||[]).length+(x&&x.wk||[]).length+(x&&x.pay||[]).length);}
+function everSynced(){try{return localStorage.getItem(SYNCED_KEY)==='1';}catch(e){return true;}}
+function markSynced(){try{localStorage.setItem(SYNCED_KEY,'1');}catch(e){}}
+function snapshotBefore(){
+  try{
+    if(!recCount(S))return;
+    let arr=JSON.parse(localStorage.getItem(PREV_KEY)||'[]');
+    if(!Array.isArray(arr))arr=[];
+    arr.unshift({t:Date.now(),s:JSON.parse(JSON.stringify(S))});
+    localStorage.setItem(PREV_KEY,JSON.stringify(arr.slice(0,3)));
+  }catch(e){}
+}
+function restorePrev(){
+  try{
+    const arr=JSON.parse(localStorage.getItem(PREV_KEY)||'[]');
+    if(!Array.isArray(arr)||!arr.length){toast='No earlier copy is stored on this device.';render();return;}
+    let best=arr[0];
+    arr.forEach(x=>{if(recCount(x.s)>recCount(best.s))best=x;});
+    normalizeState(JSON.parse(JSON.stringify(best.s)));
+    persistAll();
+    toast='Restored the earlier copy from '+new Date(best.t).toLocaleString('en-IN')+' ('+recCount(S)+' records). It is now syncing to your other devices.';
+    render();
+  }catch(e){toast='Could not restore the earlier copy.';render();}
+}
 const CLOUD_CFG_KEY='invoiceflow_cloud_cfg_v3';
 const $=id=>document.getElementById(id);
 const uid=()=>Math.random().toString(36).slice(2,10);
@@ -419,12 +445,12 @@ function fmtMonthShort(ym){
 
 let S={
   set:{
-    bizName:'Apex Advisory & Services',
-    tagline:'Professional Business & Consulting Solutions',
-    phone:'+91 98765 43210',
-    email:'billing@apexservices.in',
+    bizName:'ADV. RAVINDER KUMAR SWAMI',
+    tagline:'',
+    phone:'',
+    email:'',
     upi:'',
-    addr:'Sector 6, Panipat, Haryana',
+    addr:'',
     prefix:'INV-',
     dueDays:7,
     notes:'Thank you for your business. Please settle payment by the due date.'
@@ -475,27 +501,7 @@ function normalizeState(raw){
       loaded=true;
     }
   }catch(e){}
-  if(!loaded){
-    const c1=uid(),c2=uid(),s1=uid(),s2=uid(),r1=uid();
-    S.cl=[
-      {id:c1,name:'Sharma Logistics & Co.',phone:'9812011223',email:'accounts@sharmalogistics.in',addr:'GT Road, Panipat',open:0},
-      {id:c2,name:'Verma Builders Pvt Ltd',phone:'9812044556',email:'info@vermabuilders.in',addr:'Model Town, Panipat',open:2500}
-    ];
-    S.cat=[
-      {id:s1,name:'Monthly Retainer & Advisory',fee:3000,desc:'Monthly consultation and account records management'},
-      {id:s2,name:'Annual Documentation & Review',fee:12000,desc:'Annual statement compilation and verification'},
-      {id:uid(),name:'Project Feasibility & Valuation Report',fee:8500,desc:'Detailed financial projection and feasibility report'}
-    ];
-    S.sv=[
-      {id:r1,cid:c1,name:'Monthly Retainer & Advisory',fee:3000,trigDay:1,dueDay:10,dueNextMonth:false,active:true}
-    ];
-    S.wk=[
-      {id:uid(),cid:c1,sid:r1,svcName:'Monthly Retainer & Advisory',m:'2026-10',date:'2026-10-01',desc:'Monthly Retainer & Advisory – Oct 2026',fee:3000,due:'',done:true,inv:null},
-      {id:uid(),cid:c1,sid:r1,svcName:'Monthly Retainer & Advisory',m:'2026-11',date:'2026-11-01',desc:'Monthly Retainer & Advisory – Nov 2026',fee:3000,due:'',done:true,inv:null},
-      {id:uid(),cid:c2,sid:null,svcName:'',m:'',date:td(),desc:'Project Feasibility & Valuation Report',fee:8500,due:'',done:true,inv:null}
-    ];
-    S.updatedAt=Date.now();
-  }
+  if(loaded){try{localStorage.setItem(SYNCED_KEY,'1');}catch(e){}}
 })();
 
 /* ==========================================================================
@@ -699,6 +705,7 @@ async function readFromDriveFile(){
   if(txt.trim()){
     const parsed=JSON.parse(txt);
     if(num(parsed.updatedAt)>num(S.updatedAt)){
+      snapshotBefore();
       normalizeState(parsed);
       try{localStorage.setItem(LOCAL_KEY,JSON.stringify(S));}catch(e){}
     }
@@ -794,7 +801,22 @@ async function syncReconcile(){
     const remote=await res.json();
     const remoteTime=remote && typeof remote==='object'?num(remote.updatedAt):0;
 
+    const remoteHas=remote && typeof remote==='object' && recCount(remote)>0;
+    if(remoteHas && !everSynced()){
+      snapshotBefore();
+      normalizeState(remote);
+      setDirtyFlag(false);
+      try{localStorage.setItem(LOCAL_KEY,JSON.stringify(S));}catch(e){}
+      markSynced();
+      await writeToDriveFile();
+      runAutoRecurring(true);
+      render();
+      updateCloudPill('ok','☁️ Live Sync On');
+      startCloudStream(ep);
+      return;
+    }
     if(remoteTime>num(S.updatedAt) && !hasUnsyncedChanges){
+      snapshotBefore();
       normalizeState(remote);
       try{localStorage.setItem(LOCAL_KEY,JSON.stringify(S));}catch(e){}
       await writeToDriveFile();
@@ -806,6 +828,7 @@ async function syncReconcile(){
     }else{
       updateCloudPill('ok','☁️ Live Sync On');
     }
+    markSynced();
     startCloudStream(ep);
   }catch(e){
     updateCloudPill('warn',hasUnsyncedChanges?'📴 Offline (Changes Queued)':'📴 Offline (Last Data Ready)');
@@ -822,6 +845,7 @@ function startCloudStream(ep){
         const data=payload.path==='/'?payload.data:null;
         if(data && typeof data==='object' && num(data.updatedAt)>num(S.updatedAt)){
           suppressCloudPush=true;
+          snapshotBefore();
           normalizeState(data);
           setDirtyFlag(false);
           try{localStorage.setItem(LOCAL_KEY,JSON.stringify(S));}catch(e){}
@@ -845,7 +869,7 @@ function startCloudStream(ep){
 
 async function pushToCloudNow(){
   const ep=cloudEndpoint();
-  if(!ep || suppressCloudPush)return;
+  if(!ep || suppressCloudPush || !num(S.updatedAt))return;
   if(!navigator.onLine){
     updateCloudPill('warn','📴 Offline (Changes Queued)');
     return;
@@ -1443,6 +1467,7 @@ const Views={
         <p class="m" style="margin-top:-4px;margin-bottom:10px">Link a local JSON file on your laptop/PC drive. Every change on your PC—or synced from your iPhone when your PC comes back online—automatically saves to your local file.</p>
         <button class="p" onclick="openDriveMenu()">${driveHandle?`Linked: ${esc(driveHandle.name)} (Change / Re-verify)`:'Link Local Drive File (.json)'}</button>
         <button onclick="downloadBackup()">⬇️ Download Backup (.json)</button>
+        <button style="margin-left:6px" onclick="restorePrev()">↩️ Restore Earlier Copy</button>
         <label class="pill" style="margin-left:6px;padding:8px 12px">⬆️ Restore Backup<input type="file" accept=".json" style="display:none" onchange="uploadBackup(this)"></label>
       </div>
 
